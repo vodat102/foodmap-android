@@ -8,7 +8,7 @@
 **Primary language:** Java  
 **Document status:** Draft  
 **Version:** 0.3  
-**Last updated:** 26/11/2026  
+**Last updated:** 01/12/2026  
 **Course:** SE114 – Nhập môn ứng dụng di động (UIT)  
 **Team size:** 2 thành viên
 
@@ -22,6 +22,7 @@
 - Bổ sung danh sách **6 màn hình** và **mô hình dữ liệu** của MVP (6.3, 6.4).
 - Admin Management đổi thành **Quản trị & kiểm duyệt**, đi kèm Giai đoạn 2 (7.5).
 - Cập nhật **phân công 2 thành viên** và **kế hoạch 5 tuần** (mục 18, 19).
+- *(01/12/2026)* Chi tiết hóa mô hình dữ liệu 6.4 theo thiết kế CSDL đã chốt (`docs/database-design.md`): giá món chuyển từ Food sang RestaurantFood; tọa độ check-in có thể null; caption tối đa 200 ký tự.
 
 ### Thay đổi trong v0.2
 
@@ -243,13 +244,13 @@ Luồng chính: Trang chủ → Tìm kiếm & Lọc → Chi tiết quán; Trang 
 
 | Entity | Các trường chính | Lưu trữ |
 |---|---|---|
-| Restaurant | id, tên, địa chỉ, latitude, longitude, khoảng giá, rating, giờ mở/đóng cửa, ảnh | Seed JSON → Room (chỉ đọc) |
-| Food | id, tên món, danh mục, giá | Seed JSON → Room (chỉ đọc) |
-| RestaurantFood | restaurantId, foodId (nhiều-nhiều) | Seed JSON → Room (chỉ đọc) |
-| CheckIn | id, photoPath, latitude, longitude, capturedAt, restaurantId (có thể null), caption, rating (1–5), createdAt, updatedAt | Room; thêm/xem/sửa/xóa (vị trí và thời gian không sửa được) |
+| Restaurant | id, tên, địa chỉ, latitude, longitude, khoảng giá (thấp nhất – cao nhất), rating, giờ mở/đóng cửa, ảnh | Seed JSON → Room (chỉ đọc) |
+| Food | id, tên món, danh mục | Seed JSON → Room (chỉ đọc) |
+| RestaurantFood | restaurantId, foodId (nhiều-nhiều), giá món tại quán | Seed JSON → Room (chỉ đọc) |
+| CheckIn | id, photoPath, latitude, longitude (có thể null khi không có vị trí), capturedAt, restaurantId (có thể null), caption, rating (1–5), createdAt, updatedAt | Room; thêm/xem/sửa/xóa (vị trí và thời gian không sửa được) |
 | Favorite | restaurantId, savedAt | Room |
 
-MVP không có entity Review (xem 7.4). Validate input: độ dài caption, số sao 1–5; mọi danh sách có trạng thái rỗng.
+Giá món nằm ở RestaurantFood vì cùng một món mỗi quán bán một giá. MVP không có entity Review (xem 7.4). Validate input: caption tối đa 200 ký tự, số sao bắt buộc 1–5; mọi danh sách có trạng thái rỗng. Kiểu dữ liệu, khóa, quan hệ và định dạng seed JSON chi tiết ở `docs/database-design.md`.
 
 # 7. Future Features
 

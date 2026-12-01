@@ -92,6 +92,14 @@ Mô tả PR viết bằng tiếng Việt, gồm:
 - Có đụng file dùng chung không (`entity/`, `dao/`, `AppDatabase`, `util/`). Nếu có, người kia phải review kỹ.
 - Luồng chính mà mình phải giải thích được khi vấn đáp.
 
+**PR thay đổi lược đồ database** (thêm/bớt/đổi cột hoặc bảng trong `entity/`):
+
+- Tiêu đề dùng scope `room`, ví dụ `feat(room): add phone column to Restaurant`.
+- Mô tả có dòng: **"⚠ Đổi lược đồ: gỡ app (hoặc Clear data) trước khi chạy"**.
+- Cập nhật `docs/database-design.md` trong cùng PR.
+
+Lý do: database nằm trong máy của từng người, `git pull` không cập nhật nó. Đến hết Tuần 3, lược đồ giữ `version = 1`, nên mỗi lần đổi lược đồ phải gỡ app để Room tạo lại database (seed tự nạp lại). Sau buổi review cuối Tuần 3, lược đồ bị khóa; nếu bắt buộc đổi thì tăng `version` và viết `Migration`. Chi tiết ở mục 7 của `docs/database-design.md`.
+
 ### 6. CI tự chạy
 
 Mỗi lần mở PR hoặc push thêm commit, GitHub Actions chạy job `build` (workflow `.github/workflows/android-ci.yml`).
@@ -131,6 +139,10 @@ git fetch --prune                       # xoá các nhánh remote đã bị xoá
 Quay lại bước 2 cho tính năng tiếp theo.
 
 ## Tình huống hay gặp
+
+### App crash sau khi `git pull`: "Room cannot verify the data integrity"
+
+Không phải lỗi code. Người kia vừa đổi lược đồ database, còn database trên máy mình vẫn là bản cũ. Gỡ app trên emulator/điện thoại (hoặc **Settings → Apps → FoodMap → Storage → Clear data**) rồi chạy lại.
 
 ### `main` có thay đổi mới khi đang làm nhánh
 
