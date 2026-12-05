@@ -31,7 +31,8 @@ UI (Activity/Fragment + XML)
 - No business logic or DB access in Activity/Fragment.
 - Repositories return `Resource<T>` (LOADING / SUCCESS / ERROR) wrapped in LiveData.
 - Room work runs off the main thread.
-- Food ↔ Restaurant is many-to-many through `RestaurantFood` (restaurantId, foodId, price, isAvailable).
+- Food ↔ Restaurant is many-to-many through `RestaurantFood` (restaurantId, foodId, price).
+  Full schema and design decisions: `docs/database-design.md`.
 
 ## Package layout
 ```
