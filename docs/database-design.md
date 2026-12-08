@@ -21,7 +21,7 @@ Tài liệu này là nguồn chuẩn khi viết `@Entity`, `@Dao` (T1-04 → T1-
 
 `AppDatabase` (singleton, `version = 1`, `exportSchema = true`) gom cả 5 entity – Đạt (T1-07).
 
-Vị trí code (theo `AGENTS.md`): entity trong `data/local/entity/`, DAO trong `data/local/dao/`, `AppDatabase` và `SeedLoader` trong `data/local/`, hàm `normalize` trong `util/`.
+Vị trí code (theo `AGENTS.md`): entity trong `data/local/entity/`, DAO trong `data/local/dao/`, `AppDatabase` và `SeedLoader` trong `data/local/`, hàm chuẩn hóa `TextNormalizer.normalize` và `DistanceCalculator` trong `util/`.
 
 **Thực thể chính đáp ứng yêu cầu CRUD của môn học là `CheckIn`.**
 
@@ -252,7 +252,7 @@ WHERE r.nameNormalized LIKE '%' || :q || '%'
    OR f.nameNormalized LIKE '%' || :q || '%'
 ```
 
-Hàm `normalize` (trong `util/`, có unit test) dùng chung cho SeedLoader và cho chữ người dùng gõ: bỏ dấu bằng `Normalizer` NFD, **thay tay `đ`/`Đ` → `d`/`D`** (NFD không tách được chữ này), chữ thường, gộp khoảng trắng.
+Hàm `TextNormalizer.normalize` (trong `util/`, có unit test `TextNormalizerTest`) dùng chung cho SeedLoader và cho chữ người dùng gõ: bỏ dấu bằng `Normalizer` NFD, **thay tay `đ`/`Đ` → `d`/`D`** (NFD không tách được chữ này), chữ thường, gộp khoảng trắng.
 
 ## 7. Quy tắc thay đổi lược đồ
 
@@ -268,7 +268,7 @@ Gặp lỗi *"Room cannot verify the data integrity"* sau khi `git pull` → kh�
 ## 8. Việc còn mở
 
 - [x] **Cột `isAvailable` của RestaurantFood: không thêm.** Seed là dữ liệu tĩnh nên món có trong `menu` coi như đang bán. Đã sửa dòng tương ứng trong `AGENTS.md`.
-- [ ] Người viết `normalize` + unit test. Đề xuất: Đạt, gộp vào T1-11 cùng `DistanceCalculator` (cùng `util/`); Diễn review.
+- [x] `normalize` + unit test: Đạt làm trong S1-11 (`util/TextNormalizer`), cùng `util/DistanceCalculator`; Diễn review.
 - [ ] Xác nhận các mức bán kính lọc: 1 / 3 / 5 km / Không giới hạn.
 - [x] Sửa bảng 6.4 trong `docs/product-spec.md`: giá món chuyển từ Food sang RestaurantFood.
 - [ ] Sửa tiêu chí T1-04 trong bảng phân công: "Query tìm theo tên món, lọc giá/rating; khoảng cách tính ở Repository".
