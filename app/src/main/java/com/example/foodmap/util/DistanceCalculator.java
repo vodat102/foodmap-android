@@ -1,10 +1,17 @@
 package com.example.foodmap.util;
 
-/*
- * <p>Dùng ở Repository: lọc / sắp xếp quán theo khoảng cách (S2-02, S2-04) và gợi ý quán gần nhất
+/**
+ * Tính khoảng cách đường chim bay giữa hai tọa độ GPS bằng công thức Haversine.
+ *
+ * <p>Dùng ở Repository (không dùng trong câu SQL, vì SQLite trên Android không đảm bảo có
+ * hàm lượng giác): lọc / sắp xếp quán theo khoảng cách (S2-02, S2-04) và gợi ý quán gần nhất
  * khi check-in (S3-02). Xem quyết định #11 trong {@code docs/database-design.md}.
+ *
+ * <p>Kết quả là khoảng cách trên mặt cầu, không phải quãng đường đi thực tế theo đường phố.
  */
 public final class DistanceCalculator {
+
+    /** Bán kính trung bình của Trái Đất (km). */
     static final double EARTH_RADIUS_KM = 6371.0;
 
     private DistanceCalculator() {
