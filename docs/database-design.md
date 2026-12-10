@@ -252,7 +252,7 @@ WHERE r.nameNormalized LIKE '%' || :q || '%'
    OR f.nameNormalized LIKE '%' || :q || '%'
 ```
 
-Hàm `TextNormalizer.normalize` (trong `util/`, có unit test `TextNormalizerTest`) dùng chung cho SeedLoader và cho chữ người dùng gõ: bỏ dấu bằng `Normalizer` NFD, **thay tay `đ`/`Đ` → `d`/`D`** (NFD không tách được chữ này), chữ thường, gộp khoảng trắng.
+Hàm `TextNormalizer.normalize` (trong `util/`, có unit test `TextNormalizerTest`) dùng chung cho SeedLoader và cho chữ người dùng gõ: tách dấu bằng `Normalizer` NFD → xóa dấu kết hợp (`\p{M}`) → **thay tay `đ`/`Đ` → `d`/`D`** (NFD không tách được chữ này) → chuyển chữ thường (`Locale.ROOT`) → thay mọi chuỗi ký tự không phải chữ/số (`[^\p{L}\p{N}]+`, gồm dấu câu và mọi khoảng trắng kể cả `\u00A0`) thành một khoảng trắng đơn → cắt khoảng trắng hai đầu (`trim`).
 
 ## 7. Quy tắc thay đổi lược đồ
 

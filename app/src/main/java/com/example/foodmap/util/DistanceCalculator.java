@@ -26,7 +26,7 @@ public final class DistanceCalculator {
      * @param lat2 vĩ độ điểm 2, từ -90 đến 90
      * @param lng2 kinh độ điểm 2, từ -180 đến 180
      * @return khoảng cách (km), luôn ≥ 0
-     * @throws IllegalArgumentException nếu tọa độ là NaN hoặc nằm ngoài phạm vi
+     * @throws IllegalArgumentException nếu tọa độ là NaN, vô cực hoặc nằm ngoài phạm vi
      */
     public static double distanceKm(double lat1, double lng1, double lat2, double lng2) {
         requireValid(lat1, lng1);
@@ -50,10 +50,10 @@ public final class DistanceCalculator {
     }
 
     private static void requireValid(double lat, double lng) {
-        if (Double.isNaN(lat) || lat < -90 || lat > 90) {
+        if (!Double.isFinite(lat) || lat < -90 || lat > 90) {
             throw new IllegalArgumentException("Vĩ độ không hợp lệ: " + lat);
         }
-        if (Double.isNaN(lng) || lng < -180 || lng > 180) {
+        if (!Double.isFinite(lng) || lng < -180 || lng > 180) {
             throw new IllegalArgumentException("Kinh độ không hợp lệ: " + lng);
         }
     }

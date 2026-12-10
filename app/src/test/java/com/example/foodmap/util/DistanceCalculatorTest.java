@@ -1,6 +1,7 @@
 package com.example.foodmap.util;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 
 import org.junit.Test;
 
@@ -65,18 +66,49 @@ public class DistanceCalculatorTest {
         assertEquals(ab, ba, 1e-9);
     }
 
-    @Test(expected = IllegalArgumentException.class)
-    public void latitudeOutOfRange_throws() {
-        DistanceCalculator.distanceKm(91, 0, 0, 0);
+    @Test
+    public void boundaryAntimeridian_minus180AndPlus180_isZero() {
+        assertEquals(0.0, DistanceCalculator.distanceKm(0, -180, 0, 180), 1e-9);
     }
 
-    @Test(expected = IllegalArgumentException.class)
-    public void longitudeOutOfRange_throws() {
-        DistanceCalculator.distanceKm(0, 0, 0, -181);
+    @Test
+    public void boundaryNorthPole_differentLongitudes_isZero() {
+        assertEquals(0.0, DistanceCalculator.distanceKm(90, 0, 90, 120), 1e-9);
     }
 
-    @Test(expected = IllegalArgumentException.class)
-    public void nanCoordinate_throws() {
-        DistanceCalculator.distanceKm(Double.NaN, 0, 0, 0);
+    @Test
+    public void latitudeOutOfRange_throwsForBothPoints() {
+        assertThrows(IllegalArgumentException.class, () -> DistanceCalculator.distanceKm(91, 0, 0, 0));
+        assertThrows(IllegalArgumentException.class, () -> DistanceCalculator.distanceKm(-91, 0, 0, 0));
+        assertThrows(IllegalArgumentException.class, () -> DistanceCalculator.distanceKm(0, 0, 91, 0));
+        assertThrows(IllegalArgumentException.class, () -> DistanceCalculator.distanceKm(0, 0, -91, 0));
+    }
+
+    @Test
+    public void longitudeOutOfRange_throwsForBothPoints() {
+        assertThrows(IllegalArgumentException.class, () -> DistanceCalculator.distanceKm(0, 181, 0, 0));
+        assertThrows(IllegalArgumentException.class, () -> DistanceCalculator.distanceKm(0, -181, 0, 0));
+        assertThrows(IllegalArgumentException.class, () -> DistanceCalculator.distanceKm(0, 0, 0, 181));
+        assertThrows(IllegalArgumentException.class, () -> DistanceCalculator.distanceKm(0, 0, 0, -181));
+    }
+
+    @Test
+    public void nanCoordinate_throwsForAllParameters() {
+        assertThrows(IllegalArgumentException.class, () -> DistanceCalculator.distanceKm(Double.NaN, 0, 0, 0));
+        assertThrows(IllegalArgumentException.class, () -> DistanceCalculator.distanceKm(0, Double.NaN, 0, 0));
+        assertThrows(IllegalArgumentException.class, () -> DistanceCalculator.distanceKm(0, 0, Double.NaN, 0));
+        assertThrows(IllegalArgumentException.class, () -> DistanceCalculator.distanceKm(0, 0, 0, Double.NaN));
+    }
+
+    @Test
+    public void infiniteCoordinate_throwsForAllParameters() {
+        assertThrows(IllegalArgumentException.class, () -> DistanceCalculator.distanceKm(Double.POSITIVE_INFINITY, 0, 0, 0));
+        assertThrows(IllegalArgumentException.class, () -> DistanceCalculator.distanceKm(Double.NEGATIVE_INFINITY, 0, 0, 0));
+        assertThrows(IllegalArgumentException.class, () -> DistanceCalculator.distanceKm(0, Double.POSITIVE_INFINITY, 0, 0));
+        assertThrows(IllegalArgumentException.class, () -> DistanceCalculator.distanceKm(0, Double.NEGATIVE_INFINITY, 0, 0));
+        assertThrows(IllegalArgumentException.class, () -> DistanceCalculator.distanceKm(0, 0, Double.POSITIVE_INFINITY, 0));
+        assertThrows(IllegalArgumentException.class, () -> DistanceCalculator.distanceKm(0, 0, Double.NEGATIVE_INFINITY, 0));
+        assertThrows(IllegalArgumentException.class, () -> DistanceCalculator.distanceKm(0, 0, 0, Double.POSITIVE_INFINITY));
+        assertThrows(IllegalArgumentException.class, () -> DistanceCalculator.distanceKm(0, 0, 0, Double.NEGATIVE_INFINITY));
     }
 }
