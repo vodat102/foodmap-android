@@ -10,7 +10,8 @@ Claude Code reads this through `CLAUDE.md`; Antigravity reads it directly.
 - Full spec: `docs/product-spec.md`. Course requirements: `docs/course-requirements.md`. Decisions: `docs/adr/`.
 
 ## Hard constraints (do not change without an ADR)
-- Language: **Java** only. No Kotlin files.
+- Language: **Java** only for app code — no Kotlin source files (`.kt`) under `app/src`.
+  Gradle build scripts use Kotlin DSL (`*.gradle.kts`, Android Studio default); they are build config, not app code.
 - UI: **XML layouts** (View system). No Jetpack Compose.
 - No cross-platform frameworks (React Native, Flutter, ...) — forbidden by the course.
 - Data: JSON seed (`app/src/main/assets/foodmap_seed.json`) → Repository → **Room**.
