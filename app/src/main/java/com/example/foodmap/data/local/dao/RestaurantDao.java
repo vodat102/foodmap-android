@@ -1,4 +1,4 @@
-package com.example.foodmap.dao;
+package com.example.foodmap.data.local.dao;
 
 import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
@@ -6,18 +6,18 @@ import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
 
-import com.example.foodmap.entity.Restaurant;
-import com.example.foodmap.entity.RestaurantFood;
+import com.example.foodmap.data.local.entity.Restaurant;
+import com.example.foodmap.data.local.entity.RestaurantFood;
 
 import java.util.List;
 
 @Dao
 public interface RestaurantDao {
     // 1. Nạp dữ liệu Seed
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     void insertAllRestaurants(List<Restaurant> restaurants);
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     void insertAllRestaurantFoods(List<RestaurantFood> restaurantFoods);
 
     // Kiểm tra xem DB đã có dữ liệu chưa (hỗ trợ SeedLoader chỉ nạp 1 lần)
@@ -31,7 +31,7 @@ public interface RestaurantDao {
     @Query("SELECT * FROM restaurants WHERE id = :restaurantId LIMIT 1")
     LiveData<Restaurant> getRestaurantById(long restaurantId);
 
-    // Lấy danh sách quán bán một món cụ thể hoặc thuộc một danh mục
+    // Lấy danh sách quán bán theo danh mục món
     @Query("SELECT DISTINCT r.* FROM restaurants r " +
             "INNER JOIN restaurant_foods rf ON r.id = rf.restaurantId " +
             "INNER JOIN foods f ON rf.foodId = f.id " +

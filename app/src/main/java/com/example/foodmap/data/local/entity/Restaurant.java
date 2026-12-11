@@ -1,4 +1,4 @@
-package com.example.foodmap.entity;
+package com.example.foodmap.data.local.entity;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -30,7 +30,7 @@ public class Restaurant {
 
     }
     @Ignore
-    public Restaurant(long id, @NonNull String name, @NonNull String nameNormalized, @NonNull String address, double latitude, double longitude, int priceMin, int priceMax, double rating, int openMinutes, int closeMinutes, @NonNull String imageName) {
+    public Restaurant(long id, @NonNull String name, @NonNull String nameNormalized, @NonNull String address, double latitude, double longitude, int priceMin, int priceMax, double rating, int openMinutes, int closeMinutes, @Nullable String imageName) {
         this.id = id;
         this.name = name;
         this.nameNormalized = nameNormalized;
@@ -92,7 +92,7 @@ public class Restaurant {
         return closeMinutes;
     }
 
-    @NonNull
+    @Nullable
     public String getImageName() {
         return imageName;
     }
@@ -141,7 +141,7 @@ public class Restaurant {
         this.closeMinutes = closeMinutes;
     }
 
-    public void setImageName(@NonNull String imageName) {
+    public void setImageName(@Nullable String imageName) {
         this.imageName = imageName;
     }
 }

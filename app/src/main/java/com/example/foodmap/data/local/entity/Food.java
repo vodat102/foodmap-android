@@ -1,4 +1,4 @@
-package com.example.foodmap.entity;
+package com.example.foodmap.data.local.entity;
 
 import androidx.annotation.NonNull;
 import androidx.room.Entity;
@@ -10,8 +10,7 @@ import androidx.room.PrimaryKey;
         tableName = "foods",
         indices = {@Index("category")}
 )
-public class Food
-{
+public class Food {
     @PrimaryKey(autoGenerate = false)
     private long id;
     @NonNull
@@ -21,13 +20,12 @@ public class Food
     @NonNull
     private String category;
 
-    public Food ()
-    {
+    public Food() {
         // Room cần constructor mặc định không tham số để khởi tạo đối tượng từ Cursor
     }
+
     @Ignore
-    public Food(long id, @NonNull String name, @NonNull String nameNormalized, @NonNull String category)
-    {
+    public Food(long id, @NonNull String name, @NonNull String nameNormalized, @NonNull String category) {
         this.id = id;
         this.name = name;
         this.nameNormalized = nameNormalized;

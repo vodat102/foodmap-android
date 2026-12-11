@@ -1,4 +1,4 @@
-package com.example.foodmap.entity;
+package com.example.foodmap.data.local.entity;
 
 import androidx.room.Entity;
 import androidx.room.ForeignKey;
