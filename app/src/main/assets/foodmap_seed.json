@@ -1,0 +1,713 @@
+{
+  "seedVersion": 1,
+  "foods": [
+    { "id": 1, "name": "Bún bò", "category": "Bún/Phở" },
+    { "id": 2, "name": "Cơm tấm", "category": "Cơm" },
+    { "id": 3, "name": "Phở bò", "category": "Bún/Phở" },
+    { "id": 4, "name": "Bún đậu mắm tôm", "category": "Bún/Phở" },
+    { "id": 5, "name": "Bún thịt nướng", "category": "Bún/Phở" },
+    { "id": 6, "name": "Bún riêu cua", "category": "Bún/Phở" },
+    { "id": 7, "name": "Bún chả Hà Nội", "category": "Bún/Phở" },
+    { "id": 8, "name": "Bún thái hải sản", "category": "Bún/Phở" },
+    { "id": 9, "name": "Phở gà", "category": "Bún/Phở" },
+    { "id": 10, "name": "Cơm gà xối mỡ", "category": "Cơm" },
+    { "id": 11, "name": "Cơm chiên dương châu", "category": "Cơm" },
+    { "id": 12, "name": "Cơm bò lúc lắc", "category": "Cơm" },
+    { "id": 13, "name": "Cơm sườn bì chả", "category": "Cơm" },
+    { "id": 14, "name": "Cơm chiên hải sản", "category": "Cơm" },
+    { "id": 15, "name": "Cơm thố bò", "category": "Cơm" },
+    { "id": 16, "name": "Cơm gà nướng", "category": "Cơm" },
+    { "id": 17, "name": "Hủ tiếu Nam Vang", "category": "Mì/Hủ tiếu" },
+    { "id": 18, "name": "Hủ tiếu gõ", "category": "Mì/Hủ tiếu" },
+    { "id": 19, "name": "Mì cay", "category": "Mì/Hủ tiếu" },
+    { "id": 20, "name": "Mì Quảng", "category": "Mì/Hủ tiếu" },
+    { "id": 21, "name": "Mì xào bò", "category": "Mì/Hủ tiếu" },
+    { "id": 22, "name": "Mì trộn muối ớt", "category": "Mì/Hủ tiếu" },
+    { "id": 23, "name": "Mì Ý sốt bò băm", "category": "Mì/Hủ tiếu" },
+    { "id": 24, "name": "Bánh mì thịt nướng", "category": "Bánh mì/Xôi" },
+    { "id": 25, "name": "Bánh mì ốp la", "category": "Bánh mì/Xôi" },
+    { "id": 26, "name": "Bánh mì heo quay", "category": "Bánh mì/Xôi" },
+    { "id": 27, "name": "Bánh mì chả cá", "category": "Bánh mì/Xôi" },
+    { "id": 28, "name": "Bánh mì chảo", "category": "Bánh mì/Xôi" },
+    { "id": 29, "name": "Xôi mặn thập cẩm", "category": "Bánh mì/Xôi" },
+    { "id": 30, "name": "Xôi gà xé", "category": "Bánh mì/Xôi" },
+    { "id": 31, "name": "Bánh tráng trộn", "category": "Ăn vặt" },
+    { "id": 32, "name": "Bánh tráng nướng", "category": "Ăn vặt" },
+    { "id": 33, "name": "Cá viên chiên", "category": "Ăn vặt" },
+    { "id": 34, "name": "Tokbokki", "category": "Ăn vặt" },
+    { "id": 35, "name": "Gà rán", "category": "Ăn vặt" },
+    { "id": 36, "name": "Bánh xèo", "category": "Ăn vặt" },
+    { "id": 37, "name": "Chè thái", "category": "Ăn vặt" },
+    { "id": 38, "name": "Trà sữa trân châu", "category": "Đồ uống" },
+    { "id": 39, "name": "Trà đào cam sả", "category": "Đồ uống" },
+    { "id": 40, "name": "Cà phê sữa đá", "category": "Đồ uống" },
+    { "id": 41, "name": "Trà tắc", "category": "Đồ uống" },
+    { "id": 42, "name": "Sinh tố bơ", "category": "Đồ uống" },
+    { "id": 43, "name": "Nước ép cam", "category": "Đồ uống" },
+    { "id": 44, "name": "Matcha đá xay", "category": "Đồ uống" },
+    { "id": 45, "name": "Lẩu thái chua cay", "category": "Lẩu/Nướng" },
+    { "id": 46, "name": "Lẩu gà lá é", "category": "Lẩu/Nướng" },
+    { "id": 47, "name": "Lẩu bò", "category": "Lẩu/Nướng" },
+    { "id": 48, "name": "Lẩu tokbokki", "category": "Lẩu/Nướng" },
+    { "id": 49, "name": "Bò né", "category": "Lẩu/Nướng" },
+    { "id": 50, "name": "Thịt nướng BBQ", "category": "Lẩu/Nướng" }
+  ],
+  "restaurants": [
+    {
+      "id": 1,
+      "name": "Cơm tấm Ngô Quyền - KTX Khu A",
+      "address": "Đường Tạ Quang Bửu, đối diện KTX Khu A, P. Linh Trung, TP. Thủ Đức",
+      "latitude": 10.8784,
+      "longitude": 106.8058,
+      "priceMin": 10000,
+      "priceMax": 38000,
+      "rating": 4.3,
+      "open": "06:30",
+      "close": "21:30",
+      "image": null,
+      "menu": [
+        { "foodId": 2, "price": 30000 },
+        { "foodId": 13, "price": 38000 },
+        { "foodId": 10, "price": 35000 },
+        { "foodId": 41, "price": 10000 }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Bún đậu Mẹt - KTX Khu A",
+      "address": "Đường Tạ Quang Bửu, gần cổng KTX Khu A, P. Linh Trung, TP. Thủ Đức",
+      "latitude": 10.8788,
+      "longitude": 106.8062,
+      "priceMin": 12000,
+      "priceMax": 40000,
+      "rating": 4.1,
+      "open": "10:00",
+      "close": "22:00",
+      "image": null,
+      "menu": [
+        { "foodId": 4, "price": 35000 },
+        { "foodId": 7, "price": 40000 },
+        { "foodId": 41, "price": 12000 }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Bún bò Huế O Xuân - Làng Đại học",
+      "address": "Đường Tạ Quang Bửu, Khu phố 6, P. Linh Trung, TP. Thủ Đức",
+      "latitude": 10.8793,
+      "longitude": 106.8049,
+      "priceMin": 32000,
+      "priceMax": 38000,
+      "rating": 4.4,
+      "open": "06:00",
+      "close": "21:00",
+      "image": null,
+      "menu": [
+        { "foodId": 1, "price": 38000 },
+        { "foodId": 6, "price": 35000 },
+        { "foodId": 5, "price": 32000 }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Mì cay Sasin - Tạ Quang Bửu",
+      "address": "Đường Tạ Quang Bửu, P. Đông Hòa, TP. Dĩ An",
+      "latitude": 10.8805,
+      "longitude": 106.7985,
+      "priceMin": 25000,
+      "priceMax": 129000,
+      "rating": 4.5,
+      "open": "09:00",
+      "close": "22:30",
+      "image": null,
+      "menu": [
+        { "foodId": 19, "price": 45000 },
+        { "foodId": 34, "price": 39000 },
+        { "foodId": 48, "price": 129000 },
+        { "foodId": 39, "price": 25000 }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Trà sữa Bobapop - KTX Khu A",
+      "address": "Khu dịch vụ KTX Khu A, Tạ Quang Bửu, P. Linh Trung, TP. Thủ Đức",
+      "latitude": 10.8781,
+      "longitude": 106.8068,
+      "priceMin": 20000,
+      "priceMax": 42000,
+      "rating": 4.2,
+      "open": "08:00",
+      "close": "22:30",
+      "image": null,
+      "menu": [
+        { "foodId": 38, "price": 32000 },
+        { "foodId": 39, "price": 35000 },
+        { "foodId": 44, "price": 42000 },
+        { "foodId": 41, "price": 20000 }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Cơm gà Xối Mỡ Cô Ba - KTX Khu B",
+      "address": "Đường Tô Vĩnh Diện, gần KTX Khu B, P. Đông Hòa, TP. Dĩ An",
+      "latitude": 10.8828,
+      "longitude": 106.7832,
+      "priceMin": 32000,
+      "priceMax": 40000,
+      "rating": 4.0,
+      "open": "09:30",
+      "close": "21:30",
+      "image": null,
+      "menu": [
+        { "foodId": 10, "price": 35000 },
+        { "foodId": 16, "price": 38000 },
+        { "foodId": 11, "price": 32000 },
+        { "foodId": 14, "price": 40000 }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Bánh tráng trộn Cô Thảo - Chợ đêm Làng ĐH",
+      "address": "Chợ đêm Làng Đại học, đường Tạ Quang Bửu, P. Đông Hòa, TP. Dĩ An",
+      "latitude": 10.8819,
+      "longitude": 106.7851,
+      "priceMin": 10000,
+      "priceMax": 25000,
+      "rating": 4.6,
+      "open": "15:30",
+      "close": "23:30",
+      "image": null,
+      "menu": [
+        { "foodId": 31, "price": 20000 },
+        { "foodId": 32, "price": 18000 },
+        { "foodId": 33, "price": 25000 },
+        { "foodId": 41, "price": 10000 }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Hủ tiếu gõ Chú Bảy - KTX Khu B",
+      "address": "Đường Mạc Đĩnh Chi, KTX Khu B, P. Đông Hòa, TP. Dĩ An",
+      "latitude": 10.8835,
+      "longitude": 106.7824,
+      "priceMin": 25000,
+      "priceMax": 38000,
+      "rating": 3.7,
+      "open": "17:00",
+      "close": "01:30",
+      "image": null,
+      "menu": [
+        { "foodId": 18, "price": 25000 },
+        { "foodId": 17, "price": 35000 },
+        { "foodId": 21, "price": 38000 }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Bánh mì chảo Cô Liên - Khu B",
+      "address": "Đường Tạ Quang Bửu, gần cổng KTX Khu B, P. Đông Hòa, TP. Dĩ An",
+      "latitude": 10.8824,
+      "longitude": 106.7840,
+      "priceMin": 18000,
+      "priceMax": 35000,
+      "rating": 3.9,
+      "open": "06:00",
+      "close": "13:00",
+      "image": null,
+      "menu": [
+        { "foodId": 28, "price": 35000 },
+        { "foodId": 25, "price": 20000 },
+        { "foodId": 24, "price": 22000 },
+        { "foodId": 40, "price": 18000 }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Lẩu Gà Lá É Tao Ngộ - Làng ĐH",
+      "address": "Đường Tạ Quang Bửu, P. Đông Hòa, TP. Dĩ An",
+      "latitude": 10.8801,
+      "longitude": 106.7932,
+      "priceMin": 45000,
+      "priceMax": 190000,
+      "rating": 4.7,
+      "open": "11:00",
+      "close": "23:00",
+      "image": null,
+      "menu": [
+        { "foodId": 46, "price": 180000 },
+        { "foodId": 45, "price": 190000 },
+        { "foodId": 16, "price": 45000 }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Xôi Mặn Cô Tư - KTX Khu A",
+      "address": "Gần cổng sau KTX Khu A, Tạ Quang Bửu, P. Linh Trung, TP. Thủ Đức",
+      "latitude": 10.8778,
+      "longitude": 106.8071,
+      "priceMin": 18000,
+      "priceMax": 25000,
+      "rating": 3.6,
+      "open": "05:30",
+      "close": "11:30",
+      "image": null,
+      "menu": [
+        { "foodId": 29, "price": 20000 },
+        { "foodId": 30, "price": 25000 },
+        { "foodId": 27, "price": 18000 },
+        { "foodId": 26, "price": 25000 }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Highlands Coffee - Nhà Văn hóa Sinh viên",
+      "address": "Nhà Văn hóa Sinh viên ĐHQG, Tạ Quang Bửu, P. Đông Hòa, TP. Dĩ An",
+      "latitude": 10.8752,
+      "longitude": 106.8007,
+      "priceMin": 39000,
+      "priceMax": 55000,
+      "rating": 4.8,
+      "open": "07:00",
+      "close": "22:00",
+      "image": null,
+      "menu": [
+        { "foodId": 40, "price": 39000 },
+        { "foodId": 39, "price": 45000 },
+        { "foodId": 44, "price": 55000 },
+        { "foodId": 43, "price": 45000 }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Quán Nướng Ngói 79 - Tạ Quang Bửu",
+      "address": "Đường Tạ Quang Bửu, gần ngã ba Hồ Đá, P. Đông Hòa, TP. Dĩ An",
+      "latitude": 10.8812,
+      "longitude": 106.7895,
+      "priceMin": 48000,
+      "priceMax": 179000,
+      "rating": 4.2,
+      "open": "16:00",
+      "close": "23:30",
+      "image": null,
+      "menu": [
+        { "foodId": 50, "price": 149000 },
+        { "foodId": 47, "price": 169000 },
+        { "foodId": 12, "price": 48000 },
+        { "foodId": 45, "price": 179000 }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Chè Thái & Ăn vặt Ngọc Thạch - Khu B",
+      "address": "Dãy ki-ốt KTX Khu B, Tô Vĩnh Diện, P. Đông Hòa, TP. Dĩ An",
+      "latitude": 10.8830,
+      "longitude": 106.7818,
+      "priceMin": 20000,
+      "priceMax": 28000,
+      "rating": 3.5,
+      "open": "12:00",
+      "close": "22:30",
+      "image": null,
+      "menu": [
+        { "foodId": 37, "price": 25000 },
+        { "foodId": 42, "price": 28000 },
+        { "foodId": 31, "price": 20000 },
+        { "foodId": 33, "price": 25000 }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "Cơm tấm Chị Bảy - Cổng UIT",
+      "address": "Đường Hàn Thuyên, đối diện cổng ĐH CNTT (UIT), P. Linh Trung, TP. Thủ Đức",
+      "latitude": 10.8703,
+      "longitude": 106.8027,
+      "priceMin": 28000,
+      "priceMax": 35000,
+      "rating": 4.4,
+      "open": "06:30",
+      "close": "20:30",
+      "image": null,
+      "menu": [
+        { "foodId": 2, "price": 28000 },
+        { "foodId": 13, "price": 35000 },
+        { "foodId": 10, "price": 32000 },
+        { "foodId": 5, "price": 30000 }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "Bún thịt nướng Cô Huệ - Võ Trường Toản",
+      "address": "Đường Võ Trường Toản, Khu phố 6, P. Linh Trung, TP. Thủ Đức",
+      "latitude": 10.8726,
+      "longitude": 106.7988,
+      "priceMin": 30000,
+      "priceMax": 38000,
+      "rating": 4.3,
+      "open": "07:00",
+      "close": "20:00",
+      "image": null,
+      "menu": [
+        { "foodId": 5, "price": 30000 },
+        { "foodId": 7, "price": 38000 },
+        { "foodId": 1, "price": 35000 }
+      ]
+    },
+    {
+      "id": 17,
+      "name": "Phở Bò Nam Định - Võ Trường Toản",
+      "address": "Đường Võ Trường Toản, gần ĐH KHTN, P. Linh Trung, TP. Thủ Đức",
+      "latitude": 10.8744,
+      "longitude": 106.7975,
+      "priceMin": 35000,
+      "priceMax": 45000,
+      "rating": 4.1,
+      "open": "06:00",
+      "close": "21:00",
+      "image": null,
+      "menu": [
+        { "foodId": 3, "price": 40000 },
+        { "foodId": 9, "price": 35000 },
+        { "foodId": 15, "price": 45000 }
+      ]
+    },
+    {
+      "id": 18,
+      "name": "TocoToco Bubble Tea - Cổng KHTN",
+      "address": "Đường Võ Trường Toản, đối diện ĐH KHTN, P. Linh Trung, TP. Thủ Đức",
+      "latitude": 10.8751,
+      "longitude": 106.7982,
+      "priceMin": 20000,
+      "priceMax": 42000,
+      "rating": 4.5,
+      "open": "08:00",
+      "close": "22:00",
+      "image": null,
+      "menu": [
+        { "foodId": 38, "price": 34000 },
+        { "foodId": 39, "price": 36000 },
+        { "foodId": 44, "price": 42000 },
+        { "foodId": 41, "price": 20000 }
+      ]
+    },
+    {
+      "id": 19,
+      "name": "Mì Quảng Bà Mua - Võ Trường Toản",
+      "address": "Đường Võ Trường Toản, Khu phố 6, P. Linh Trung, TP. Thủ Đức",
+      "latitude": 10.8735,
+      "longitude": 106.7980,
+      "priceMin": 30000,
+      "priceMax": 42000,
+      "rating": 4.0,
+      "open": "07:00",
+      "close": "21:00",
+      "image": null,
+      "menu": [
+        { "foodId": 20, "price": 35000 },
+        { "foodId": 8, "price": 42000 },
+        { "foodId": 36, "price": 30000 }
+      ]
+    },
+    {
+      "id": 20,
+      "name": "Bánh mì Thịt nướng Que - Cổng KHTN",
+      "address": "Đường Hàn Thuyên, gần cổng ĐH KHTN, P. Linh Trung, TP. Thủ Đức",
+      "latitude": 10.8748,
+      "longitude": 106.7995,
+      "priceMin": 16000,
+      "priceMax": 22000,
+      "rating": 3.8,
+      "open": "05:45",
+      "close": "19:30",
+      "image": null,
+      "menu": [
+        { "foodId": 24, "price": 22000 },
+        { "foodId": 25, "price": 18000 },
+        { "foodId": 27, "price": 18000 },
+        { "foodId": 40, "price": 16000 }
+      ]
+    },
+    {
+      "id": 21,
+      "name": "Cơm Bình Dân Sinh Viên - Sau UIT",
+      "address": "Đường số 6, Khu phố 6, sau cổng UIT, P. Linh Trung, TP. Thủ Đức",
+      "latitude": 10.8694,
+      "longitude": 106.8038,
+      "priceMin": 25000,
+      "priceMax": 42000,
+      "rating": 3.6,
+      "open": "09:30",
+      "close": "20:30",
+      "image": null,
+      "menu": [
+        { "foodId": 2, "price": 25000 },
+        { "foodId": 11, "price": 28000 },
+        { "foodId": 12, "price": 42000 },
+        { "foodId": 14, "price": 38000 },
+        { "foodId": 15, "price": 40000 }
+      ]
+    },
+    {
+      "id": 22,
+      "name": "Ăn vặt Cô Út - Võ Trường Toản",
+      "address": "Ngã ba Võ Trường Toản - Hàn Thuyên, P. Linh Trung, TP. Thủ Đức",
+      "latitude": 10.8718,
+      "longitude": 106.8004,
+      "priceMin": 18000,
+      "priceMax": 32000,
+      "rating": 4.2,
+      "open": "14:00",
+      "close": "22:00",
+      "image": null,
+      "menu": [
+        { "foodId": 33, "price": 25000 },
+        { "foodId": 34, "price": 32000 },
+        { "foodId": 22, "price": 28000 },
+        { "foodId": 31, "price": 18000 }
+      ]
+    },
+    {
+      "id": 23,
+      "name": "Bún riêu cua Đồng - Lê Quý Đôn",
+      "address": "Đường Lê Quý Đôn, Khu phố 6, gần UIT, P. Linh Trung, TP. Thủ Đức",
+      "latitude": 10.8712,
+      "longitude": 106.8045,
+      "priceMin": 30000,
+      "priceMax": 40000,
+      "rating": 3.9,
+      "open": "06:30",
+      "close": "14:00",
+      "image": null,
+      "menu": [
+        { "foodId": 6, "price": 30000 },
+        { "foodId": 1, "price": 35000 },
+        { "foodId": 8, "price": 40000 }
+      ]
+    },
+    {
+      "id": 24,
+      "name": "Passio Coffee - ĐHQG",
+      "address": "Đường Hàn Thuyên, gần cổng ĐH Quốc Tế, P. Linh Trung, TP. Thủ Đức",
+      "latitude": 10.8768,
+      "longitude": 106.8016,
+      "priceMin": 29000,
+      "priceMax": 49000,
+      "rating": 4.6,
+      "open": "07:00",
+      "close": "21:30",
+      "image": null,
+      "menu": [
+        { "foodId": 40, "price": 29000 },
+        { "foodId": 44, "price": 49000 },
+        { "foodId": 43, "price": 38000 },
+        { "foodId": 42, "price": 39000 }
+      ]
+    },
+    {
+      "id": 25,
+      "name": "Bò Né 3 Ngon - Võ Trường Toản",
+      "address": "Đường Võ Trường Toản, P. Linh Trung, TP. Thủ Đức",
+      "latitude": 10.8730,
+      "longitude": 106.7971,
+      "priceMin": 15000,
+      "priceMax": 49000,
+      "rating": 3.8,
+      "open": "06:30",
+      "close": "22:00",
+      "image": null,
+      "menu": [
+        { "foodId": 49, "price": 49000 },
+        { "foodId": 28, "price": 35000 },
+        { "foodId": 23, "price": 38000 },
+        { "foodId": 41, "price": 15000 }
+      ]
+    },
+    {
+      "id": 26,
+      "name": "Bún bò Huế Đông Ba - Hoàng Diệu 2",
+      "address": "108 Hoàng Diệu 2, P. Linh Chiểu, TP. Thủ Đức",
+      "latitude": 10.8558,
+      "longitude": 106.7642,
+      "priceMin": 40000,
+      "priceMax": 52000,
+      "rating": 4.7,
+      "open": "06:00",
+      "close": "22:00",
+      "image": null,
+      "menu": [
+        { "foodId": 1, "price": 45000 },
+        { "foodId": 8, "price": 52000 },
+        { "foodId": 6, "price": 40000 }
+      ]
+    },
+    {
+      "id": 27,
+      "name": "Mì cay Naga - Hoàng Diệu 2",
+      "address": "142 Hoàng Diệu 2, P. Linh Chiểu, TP. Thủ Đức",
+      "latitude": 10.8565,
+      "longitude": 106.7658,
+      "priceMin": 35000,
+      "priceMax": 135000,
+      "rating": 4.4,
+      "open": "09:30",
+      "close": "22:30",
+      "image": null,
+      "menu": [
+        { "foodId": 19, "price": 48000 },
+        { "foodId": 34, "price": 42000 },
+        { "foodId": 48, "price": 135000 },
+        { "foodId": 38, "price": 35000 }
+      ]
+    },
+    {
+      "id": 28,
+      "name": "Phúc Long Coffee & Tea - Vincom Thủ Đức",
+      "address": "216 Võ Văn Ngân, P. Bình Thọ, TP. Thủ Đức",
+      "latitude": 10.8502,
+      "longitude": 106.7652,
+      "priceMin": 45000,
+      "priceMax": 65000,
+      "rating": 4.9,
+      "open": "07:30",
+      "close": "22:30",
+      "image": null,
+      "menu": [
+        { "foodId": 39, "price": 55000 },
+        { "foodId": 38, "price": 50000 },
+        { "foodId": 44, "price": 65000 },
+        { "foodId": 43, "price": 45000 }
+      ]
+    },
+    {
+      "id": 29,
+      "name": "Cơm tấm Phúc Lộc Thọ - Võ Văn Ngân",
+      "address": "126 Võ Văn Ngân, P. Bình Thọ, TP. Thủ Đức",
+      "latitude": 10.8506,
+      "longitude": 106.7678,
+      "priceMin": 38000,
+      "priceMax": 52000,
+      "rating": 4.5,
+      "open": "06:30",
+      "close": "22:00",
+      "image": null,
+      "menu": [
+        { "foodId": 2, "price": 38000 },
+        { "foodId": 13, "price": 52000 },
+        { "foodId": 10, "price": 45000 },
+        { "foodId": 16, "price": 48000 }
+      ]
+    },
+    {
+      "id": 30,
+      "name": "Lẩu Bò Sài Gòn Vivu - Hoàng Diệu 2",
+      "address": "86 Hoàng Diệu 2, P. Linh Chiểu, TP. Thủ Đức",
+      "latitude": 10.8551,
+      "longitude": 106.7629,
+      "priceMin": 165000,
+      "priceMax": 210000,
+      "rating": 4.3,
+      "open": "16:00",
+      "close": "23:45",
+      "image": null,
+      "menu": [
+        { "foodId": 47, "price": 180000 },
+        { "foodId": 45, "price": 210000 },
+        { "foodId": 50, "price": 165000 }
+      ]
+    },
+    {
+      "id": 31,
+      "name": "Jollibee - Lê Văn Việt",
+      "address": "50 Lê Văn Việt, P. Hiệp Phú, TP. Thủ Đức",
+      "latitude": 10.8478,
+      "longitude": 106.7765,
+      "priceMin": 35000,
+      "priceMax": 55000,
+      "rating": 4.8,
+      "open": "09:00",
+      "close": "21:30",
+      "image": null,
+      "menu": [
+        { "foodId": 35, "price": 45000 },
+        { "foodId": 23, "price": 40000 },
+        { "foodId": 10, "price": 55000 },
+        { "foodId": 39, "price": 35000 }
+      ]
+    },
+    {
+      "id": 32,
+      "name": "Kichi-Kichi - Vincom Lê Văn Việt",
+      "address": "Tầng 4 Vincom Plaza, 50 Lê Văn Việt, P. Hiệp Phú, TP. Thủ Đức",
+      "latitude": 10.8476,
+      "longitude": 106.7768,
+      "priceMin": 199000,
+      "priceMax": 249000,
+      "rating": 4.9,
+      "open": "10:00",
+      "close": "22:00",
+      "image": null,
+      "menu": [
+        { "foodId": 45, "price": 249000 },
+        { "foodId": 47, "price": 229000 },
+        { "foodId": 50, "price": 199000 }
+      ]
+    },
+    {
+      "id": 33,
+      "name": "Bánh xèo Miền Tây - Lê Văn Việt",
+      "address": "215 Lê Văn Việt, P. Hiệp Phú, TP. Thủ Đức",
+      "latitude": 10.8462,
+      "longitude": 106.7834,
+      "priceMin": 15000,
+      "priceMax": 40000,
+      "rating": 4.1,
+      "open": "14:30",
+      "close": "22:00",
+      "image": null,
+      "menu": [
+        { "foodId": 36, "price": 35000 },
+        { "foodId": 5, "price": 40000 },
+        { "foodId": 37, "price": 28000 },
+        { "foodId": 41, "price": 15000 }
+      ]
+    },
+    {
+      "id": 34,
+      "name": "Hủ tiếu Nam Vang Nhân Quán - Võ Văn Ngân",
+      "address": "48 Võ Văn Ngân, P. Trường Thọ, TP. Thủ Đức",
+      "latitude": 10.8509,
+      "longitude": 106.7595,
+      "priceMin": 38000,
+      "priceMax": 55000,
+      "rating": 3.7,
+      "open": "06:30",
+      "close": "22:00",
+      "image": null,
+      "menu": [
+        { "foodId": 17, "price": 50000 },
+        { "foodId": 21, "price": 55000 },
+        { "foodId": 18, "price": 38000 },
+        { "foodId": 3, "price": 50000 }
+      ]
+    },
+    {
+      "id": 35,
+      "name": "Bánh mì PewPew - Hoàng Diệu 2",
+      "address": "178 Hoàng Diệu 2, P. Linh Trung, TP. Thủ Đức",
+      "latitude": 10.8574,
+      "longitude": 106.7675,
+      "priceMin": 20000,
+      "priceMax": 35000,
+      "rating": 3.5,
+      "open": "06:30",
+      "close": "21:30",
+      "image": null,
+      "menu": [
+        { "foodId": 24, "price": 28000 },
+        { "foodId": 26, "price": 35000 },
+        { "foodId": 29, "price": 25000 },
+        { "foodId": 30, "price": 30000 },
+        { "foodId": 40, "price": 20000 }
+      ]
+    }
+  ]
+}
