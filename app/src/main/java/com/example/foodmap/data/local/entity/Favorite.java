@@ -1,6 +1,5 @@
 package com.example.foodmap.data.local.entity;
 
-import androidx.annotation.NonNull;
 import androidx.room.Entity;
 import androidx.room.ForeignKey;
 import androidx.room.PrimaryKey;
@@ -18,29 +17,26 @@ public class Favorite {
     @PrimaryKey
     private long restaurantId;
 
-    @NonNull
-    private long saveAt;
+    private long savedAt;
 
-
-
-    public Favorite(long restaurantId, long saveAt) {
+    public Favorite(long restaurantId, long savedAt) {
         this.restaurantId = restaurantId;
-        this.saveAt = saveAt;
+        this.savedAt = savedAt;
     }
 
     public long getRestaurantId() {
         return restaurantId;
     }
 
-    public long getSaveAt() {
-        return saveAt;
+    public long getSavedAt() {
+        return savedAt;
     }
 
     public void setRestaurantId(long restaurantId) {
         this.restaurantId = restaurantId;
     }
 
-    public void setSaveAt(long saveAt) {
-        this.saveAt = saveAt;
+    public void setSavedAt(long savedAt) {
+        this.savedAt = savedAt;
     }
 }
