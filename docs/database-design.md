@@ -1,4 +1,4 @@
-pull# Thiết kế cơ sở dữ liệu (Room) – FoodMap MVP
+# Thiết kế cơ sở dữ liệu (Room) – FoodMap MVP
 
 - Trạng thái: **Bản nháp – chờ cả hai thành viên duyệt qua PR** (T1-02)
 - Ngày: 01/12/2026
@@ -17,7 +17,7 @@ Tài liệu này là nguồn chuẩn khi viết `@Entity`, `@Dao` (T1-04 → T1-
 | `foods` | `Food` | Chỉ đọc | Seed JSON | Diễn (T1-04) |
 | `restaurant_foods` | `RestaurantFood` | Chỉ đọc | Seed JSON (`menu` của từng quán) | Diễn (T1-04) |
 | `check_ins` | `CheckIn` | **Người dùng tạo** – thêm/xem/sửa/xóa | Camera + GPS + form | Đạt (T1-05) |
-| `favorites` | `FavoriteDao` | Người dùng tạo – thêm/xóa | Nút Yêu thích | Diễn (T1-06) |
+| `favorites` | `Favorite` | Người dùng tạo – thêm/xóa | Nút Yêu thích | Diễn (T1-06) |
 
 `AppDatabase` (singleton, `version = 1`, `exportSchema = true`) gom cả 5 entity – Đạt (T1-07).
 
