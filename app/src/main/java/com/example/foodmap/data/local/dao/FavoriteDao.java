@@ -7,6 +7,7 @@ import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
 
+import com.example.foodmap.data.local.entity.Favorite;
 import com.example.foodmap.data.local.entity.Restaurant;
 
 import java.util.List;
@@ -16,11 +17,11 @@ public interface FavoriteDao {
     //Lưu một quán vào danh sách yêu thích
     @Insert(onConflict = OnConflictStrategy.IGNORE)
 //Nhãn @Insert ra lệnh cho Room: "Hãy tự động sinh ra đoạn code SQL (INSERT INTO favorites ...) để lưu dữ liệu cho hàm nằm ngay bên dưới".
-    void insertFavority(FavoriteDao favorite);
+    void insertFavorite(Favorite favorite);
 
     //Xóa một bản yêu thích theo đối tượng
     @Delete
-    void deleteFavorite(FavoriteDao favorite);
+    void deleteFavorite(Favorite favorite);
 
     //Xóa quán khỏi danh sách yêu thích
     @Query("DELETE FROM favorites WHERE restaurantId = :restaurantId")
@@ -36,7 +37,7 @@ public interface FavoriteDao {
 
     //Lấy toàn bộ danh sách bản ghi yêu thích, sắp xếp quán mới lưu lên đầu.
     @Query("SELECT * FROM favorites ORDER BY savedAt DESC")
-    LiveData<List<FavoriteDao>> getAllFavorites();
+    LiveData<List<Favorite>> getAllFavorites();
 
     //Lấy trực tiếp thông tin chi tiết các quán đã yêu thích
     @Query("SELECT r.* FROM restaurants r "
