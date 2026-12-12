@@ -10,6 +10,7 @@ Claude Code reads this through `CLAUDE.md`; Antigravity reads it directly.
 - Full spec: `docs/product-spec.md`. Course requirements: `docs/course-requirements.md`. Decisions: `docs/adr/`.
 
 ## Hard constraints (do not change without an ADR)
+- Summary below; the full list of locked decisions (toolchain, libraries, data, scope) is in `.agents/rules/locked-decisions.md` — read it before adding a dependency, screen, entity or column.
 - Language: **Java** only for app code — no Kotlin source files (`.kt`) under `app/src`.
   Gradle build scripts use Kotlin DSL (`*.gradle.kts`, Android Studio default); they are build config, not app code.
 - UI: **XML layouts** (View system). No Jetpack Compose.
@@ -66,6 +67,8 @@ Run build + unit tests before saying a task is done.
 - Destructive actions (delete check-in, remove favorite) ask for confirmation.
 
 ## Working rules
+- Follow `.agents/rules/grounding.md`: verify every name/API/dependency in the repo before using it,
+  do only the task given, build after each small step, and never claim "done" without a passing build.
 - Small, focused changes. One feature per branch: `feature/<short-name>`.
 - Never commit secrets: `local.properties`, API keys, `google-services.json`.
 - The course requires each student to explain their own code. After every change, end with a short
