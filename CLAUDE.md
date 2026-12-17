@@ -1,6 +1,8 @@
 @AGENTS.md
 @.agents/rules/android-java.md
 @.agents/rules/git-workflow.md
+@.agents/rules/grounding.md
+@.agents/rules/locked-decisions.md
 
 ## Claude Code specifics
 - Project skills live in `.claude/skills/` (`/start-feature`, `/finish-feature`); they follow the same
