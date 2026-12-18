@@ -19,7 +19,7 @@ Tài liệu này là nguồn chuẩn khi viết `@Entity`, `@Dao` (T1-04 → T1-
 | `check_ins` | `CheckIn` | **Người dùng tạo** – thêm/xem/sửa/xóa | Camera + GPS + form | Đạt (T1-05) |
 | `favorites` | `Favorite` | Người dùng tạo – thêm/xóa | Nút Yêu thích | Diễn (T1-06) |
 
-`AppDatabase` (singleton, `version = 1`, `exportSchema = true`) gom cả 5 entity – Đạt (T1-07).
+`AppDatabase` (singleton, `version = 1`, `exportSchema = true`) gom cả 5 entity – Đạt (T1-07). Hàm DAO đồng bộ chạy trên luồng nền `util/AppExecutors.io()`.
 
 Vị trí code (theo `AGENTS.md`): entity trong `data/local/entity/`, DAO trong `data/local/dao/`, `AppDatabase` và `SeedLoader` trong `data/local/`, hàm chuẩn hóa `TextNormalizer.normalize` và `DistanceCalculator` trong `util/`.
 
@@ -258,10 +258,10 @@ Hàm `TextNormalizer.normalize` (trong `util/`, có unit test `TextNormalizerTes
 
 | # | Quy tắc |
 |---|---|
-| 12a | Tuần 1–3 giữ `version = 1`. Đổi lược đồ thì **gỡ app (hoặc Clear data)** rồi chạy lại; seed tự nạp lại. PR sửa `entity/` dùng scope `(room)` trong tiêu đề và có dòng **"⚠ Đổi lược đồ: gỡ app trước khi chạy"** trong mô tả |
+| 12a | Tuần 1–3 giữ `version = 1`. Đổi lược đồ thì **gỡ app (hoặc Clear data)** rồi chạy lại; seed tự nạp lại. Manifest đặt `allowBackup="false"` để Android không khôi phục database cũ khi cài lại app. PR sửa `entity/` dùng scope `(room)` trong tiêu đề và có dòng **"⚠ Đổi lược đồ: gỡ app trước khi chạy"** trong mô tả |
 | 12b | **Không** dùng `fallbackToDestructiveMigration()` (xóa dữ liệu mà không báo) |
 | 12c | **Khóa lược đồ** tại buổi review cuối Tuần 3 (T3-11, 20/12/2026). Sau mốc này, bắt buộc đổi thì tăng `version` và viết `Migration` |
-| 12d | `exportSchema = true`; T1-07 cấu hình thư mục schema, file schema JSON được commit |
+| 12d | `exportSchema = true`; Room ghi schema vào `app/schemas/` mỗi lần build, file JSON này được commit cùng PR đổi lược đồ |
 
 Gặp lỗi *"Room cannot verify the data integrity"* sau khi `git pull` → không phải lỗi code: gỡ app rồi chạy lại.
 
