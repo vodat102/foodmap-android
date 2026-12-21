@@ -11,7 +11,7 @@ import androidx.fragment.app.Fragment;
 
 import com.example.foodmap.MainActivity;
 import com.example.foodmap.databinding.FragmentSearchBinding;
-import com.example.foodmap.ui.detail.RestaurantDetailFragment;
+import com.example.foodmap.ui.restaurant.RestaurantDetailFragment;
 
 public class SearchFragment extends Fragment {
     private FragmentSearchBinding binding;//để truy cập trực tiếp các view như binding.toolbar, binding.btnOpenDetail mà không sợ gõ sai ID hay lỗi ép kiểu.

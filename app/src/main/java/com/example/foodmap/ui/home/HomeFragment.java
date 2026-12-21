@@ -12,7 +12,7 @@ import androidx.fragment.app.Fragment;
 import com.example.foodmap.MainActivity;
 import com.example.foodmap.databinding.FragmentHomeBinding;
 import com.example.foodmap.ui.checkin.CheckInCameraFragment;
-import com.example.foodmap.ui.detail.RestaurantDetailFragment;
+import com.example.foodmap.ui.restaurant.RestaurantDetailFragment;
 import com.example.foodmap.ui.search.SearchFragment;
 
 public class HomeFragment extends Fragment {

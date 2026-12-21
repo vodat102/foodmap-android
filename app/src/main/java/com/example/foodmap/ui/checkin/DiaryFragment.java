@@ -1,4 +1,4 @@
-package com.example.foodmap.ui.diary;
+package com.example.foodmap.ui.checkin;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;

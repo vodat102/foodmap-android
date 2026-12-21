@@ -11,7 +11,7 @@ import androidx.fragment.app.Fragment;
 
 import com.example.foodmap.MainActivity;
 import com.example.foodmap.databinding.FragmentFavoriteBinding;
-import com.example.foodmap.ui.detail.RestaurantDetailFragment;
+import com.example.foodmap.ui.restaurant.RestaurantDetailFragment;
 
 public class FavoriteFragment extends Fragment {
     private FragmentFavoriteBinding binding;
