@@ -9,6 +9,7 @@ import android.location.LocationManager;
 import android.os.Build;
 import android.util.Log;
 
+import androidx.annotation.MainThread;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
@@ -38,9 +39,13 @@ import com.google.android.gms.tasks.CancellationTokenSource;
  * <pre>{@code
  * locationHelper = new LocationHelper(context);
  * locationHelper.getCurrentLocation(new LocationHelper.Callback() { ... });
- * // Màn hình đóng (onDestroy / ViewModel.onCleared):
+ * // Khi không cần kết quả nữa:
  * locationHelper.cancel();
  * }</pre>
+ *
+ * <p>Nơi gọi {@link #cancel()}: {@code ViewModel.onCleared()} nếu ViewModel giữ helper,
+ * {@code onDestroyView()} nếu Fragment giữ trực tiếp (sau đó binding = null, không được nhận
+ * callback nữa).
  */
 public class LocationHelper {
 
@@ -53,7 +58,10 @@ public class LocationHelper {
         UNAVAILABLE
     }
 
-    /** Kết quả trả về trên main thread. Gọi đúng một trong hai hàm, trừ khi đã {@link #cancel()}. */
+    /**
+     * Kết quả trả về trên main thread. Mỗi yêu cầu gọi đúng một trong hai hàm, trừ khi đã bị hủy
+     * bởi {@link #cancel()} hoặc bị thay bằng yêu cầu mới hơn thì không gọi hàm nào.
+     */
     public interface Callback {
         void onSuccess(@NonNull Location location);
 
@@ -80,7 +88,11 @@ public class LocationHelper {
 
     /**
      * Xin một vị trí mới. Gọi lại khi yêu cầu trước chưa xong thì yêu cầu trước bị hủy.
+     *
+     * <p>Thiếu quyền hoặc đang tắt vị trí thì {@code onError} được gọi ngay, trước khi hàm này kết
+     * thúc: nơi gọi phải hiện trạng thái đang tải <b>trước</b> khi gọi hàm này.
      */
+    @MainThread
     @SuppressLint("MissingPermission") // Quyền đã được kiểm tra trong checkPreconditions.
     public void getCurrentLocation(@NonNull Callback callback) {
         cancel();
@@ -100,10 +112,13 @@ public class LocationHelper {
         CancellationTokenSource source = new CancellationTokenSource();
         cancellationSource = source;
 
-        // Task của Play services gọi listener trên main thread. Task bị hủy thì không listener
-        // nào dưới đây chạy, nên màn hình đã đóng không nhận kết quả.
+        // Play services gọi listener trên main thread. Task xong trước khi cancel() thì listener đã
+        // nằm trong hàng đợi và vẫn chạy, nên mỗi listener phải hỏi finishRequest trước.
         fusedClient.getCurrentLocation(request, source.getToken())
                 .addOnSuccessListener(location -> {
+                    if (!finishRequest(source)) {
+                        return;
+                    }
                     if (location != null) {
                         callback.onSuccess(location);
                     } else {
@@ -113,12 +128,32 @@ public class LocationHelper {
                     }
                 })
                 .addOnFailureListener(e -> {
+                    if (!finishRequest(source)) {
+                        return;
+                    }
                     Log.w(TAG, "Lấy vị trí thất bại", e);
-                    callback.onError(Error.UNAVAILABLE);
+                    // SecurityException: quyền bị thu hồi sau khi đã kiểm tra ở trên.
+                    callback.onError(e instanceof SecurityException
+                            ? Error.PERMISSION_DENIED : Error.UNAVAILABLE);
                 });
     }
 
-    /** Hủy yêu cầu đang chạy (nếu có). Gọi khi màn hình hoặc ViewModel bị hủy. */
+    /**
+     * Kết thúc yêu cầu của {@code source} nếu nó vẫn là yêu cầu hiện tại. Phải gọi trước callback:
+     * callback có thể xin vị trí lần nữa, xóa sau thì sẽ xóa nhầm yêu cầu mới.
+     *
+     * @return {@code false} nếu yêu cầu đã bị hủy hoặc bị thay, khi đó không được gọi callback
+     */
+    private boolean finishRequest(@NonNull CancellationTokenSource source) {
+        if (cancellationSource != source) {
+            return false;
+        }
+        cancellationSource = null;
+        return true;
+    }
+
+    /** Hủy yêu cầu đang chạy (nếu có). Sau lệnh này callback của yêu cầu đó không chạy nữa. */
+    @MainThread
     public void cancel() {
         if (cancellationSource != null) {
             cancellationSource.cancel();
