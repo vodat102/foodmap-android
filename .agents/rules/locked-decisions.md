@@ -26,6 +26,10 @@ explain why, and propose an ADR in `docs/adr/` instead of coding it.
 - Exactly **6 MVP screens** (spec 6.3): Trang chủ, Tìm kiếm & Lọc, Chi tiết quán, Chụp Check-in,
   Nhật ký ăn uống, Yêu thích. Trang chủ / Nhật ký / Yêu thích switch with **Bottom Navigation**.
   Do not add screens (login, settings, map, profile, ...) unless a task says so.
+- Navigation uses a single `MainActivity` + **manual Fragment transactions** (`FragmentManager` +
+  `addToBackStack`), **not** the Jetpack Navigation component (decided in PR #66, S1-10): 3 root
+  tabs switch without adding to the back stack; sub-screens add to the back stack and hide
+  `BottomNavigationView`.
 
 ## 3. Architecture
 - MVVM: Activity/Fragment → ViewModel (package per feature) → Repository → DAO (Room).
@@ -81,6 +85,5 @@ explain why, and propose an ADR in `docs/adr/` instead of coding it.
 
 ## 8. Not decided yet — ask before choosing
 - Image loading library (Glide / Coil / manual `BitmapFactory` downsampling).
-- Jetpack Navigation component vs. manual Fragment transactions for Bottom Navigation.
 - Distance radius options (draft: 1 / 3 / 5 km / Không giới hạn — still open in `database-design.md` §8).
 - Anything not covered by this file or the docs: say it is not decided and ask; do not pick silently.
