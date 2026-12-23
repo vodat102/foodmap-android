@@ -1,3 +1,21 @@
 <resources>
+
     <string name="app_name">FoodMap</string>
+    <string name = "nav_home">Trang chủ</string>
+    <string name = "nav_diary">Nhật ký</string>
+    <string name = "nav_favorite">Yêu thích</string>
+
+    <string name = "title_home">Trang chủ</string>
+    <string name = "title_search">Tìm kiếm &amp; Lọc</string>
+    <string name = "title_restaurant_detail">Chi tiết quán</string>
+    <string name = "title_check_in">Chụp Check-in</string>
+    <string name = "title_diary">Nhật ký ăn uống</string>
+    <string name = "title_favorite">Quán yêu thích</string>
+
+    <string name = "btn_go_search">Mở tìm kiếm &amp; Lọc</string>
+    <string name = "btn_go_detail">Xem Chi tiết quán (mẫu)</string>
+    <string name = "btn_go_checkin">Mở Chụp Check-in</string>
+    <string name = "btn_finish_checkin">Lưu Check-in &amp; sang Nhật ký</string>
+    <string name = "cd_navigate_back">Quay lại</string>
+
 </resources>
