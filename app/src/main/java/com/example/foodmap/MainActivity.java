@@ -15,6 +15,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
+import com.example.foodmap.data.local.SeedLoader;
 import com.example.foodmap.databinding.ActivityMainBinding;
 import com.example.foodmap.ui.checkin.DiaryFragment;
 import com.example.foodmap.ui.favorite.FavoriteFragment;
@@ -33,7 +34,7 @@ public class MainActivity extends AppCompatActivity {
 
         applyWindowInsets();
 
-        // TODO(S1-09): gọi SeedLoader.seedIfNeeded(this) sau khi PR #67 merge
+        SeedLoader.seedIfNeeded(this);
 
         backToHomeCallback = new OnBackPressedCallback(false) {
             @Override
