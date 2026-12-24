@@ -2,7 +2,9 @@ package com.example.foodmap.ui.checkin;
 
 import android.Manifest;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
@@ -40,6 +42,11 @@ public class CheckInCameraFragment extends Fragment {
     private static final String STATE_REQUEST_IN_FLIGHT = "request_in_flight";
     private static final String STATE_CAMERA_REQUESTED = "camera_requested";
     private static final String STATE_LOCATION_REQUESTED = "location_requested";
+    private static final String STATE_RATIONALE_BEFORE_REQUEST = "rationale_before_request";
+
+    private static final String PREFS_PERMISSIONS = "permissions";
+    private static final String KEY_CAMERA_BLOCKED = "camera_blocked";
+    private static final String KEY_LOCATION_BLOCKED = "location_blocked";
 
     private static final String[] LOCATION_PERMISSIONS = {
             Manifest.permission.ACCESS_FINE_LOCATION,
@@ -55,11 +62,17 @@ public class CheckInCameraFragment extends Fragment {
     private boolean requestInFlight;
     private boolean cameraRequested;
     private boolean locationRequested;
+    /** Rationale ngay trước lần hỏi đang chạy, để so với sau khi có kết quả. */
+    private boolean rationaleBeforeRequest;
 
     private final ActivityResultLauncher<String> cameraPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
                 requestInFlight = false;
                 cameraRequested = true;
+                if (PermissionStatus.isBlockedByResult(granted, rationaleBeforeRequest,
+                        shouldShowCameraRationale())) {
+                    setBlocked(KEY_CAMERA_BLOCKED, true);
+                }
                 refreshPermissionUi();
             });
 
@@ -67,6 +80,11 @@ public class CheckInCameraFragment extends Fragment {
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
                 requestInFlight = false;
                 locationRequested = true;
+                if (PermissionStatus.isBlockedByResult(
+                        LocationHelper.hasLocationPermission(requireContext()),
+                        rationaleBeforeRequest, shouldShowLocationRationale())) {
+                    setBlocked(KEY_LOCATION_BLOCKED, true);
+                }
                 refreshPermissionUi();
             });
 
@@ -77,6 +95,7 @@ public class CheckInCameraFragment extends Fragment {
             requestInFlight = savedInstanceState.getBoolean(STATE_REQUEST_IN_FLIGHT);
             cameraRequested = savedInstanceState.getBoolean(STATE_CAMERA_REQUESTED);
             locationRequested = savedInstanceState.getBoolean(STATE_LOCATION_REQUESTED);
+            rationaleBeforeRequest = savedInstanceState.getBoolean(STATE_RATIONALE_BEFORE_REQUEST);
         }
     }
 
@@ -100,9 +119,17 @@ public class CheckInCameraFragment extends Fragment {
         });
 
         binding.cameraPermission.btnGrantCamera.setOnClickListener(v -> requestCameraPermission());
-        binding.cameraPermission.btnCameraSettings.setOnClickListener(v -> openAppSettings());
+        binding.cameraPermission.btnCameraSettings.setOnClickListener(v -> {
+            if (openAppSettings()) {
+                cameraRequested = false;
+            }
+        });
         binding.locationNotice.btnGrantLocation.setOnClickListener(v -> requestLocationPermission());
-        binding.locationNotice.btnLocationSettings.setOnClickListener(v -> openAppSettings());
+        binding.locationNotice.btnLocationSettings.setOnClickListener(v -> {
+            if (openAppSettings()) {
+                locationRequested = false;
+            }
+        });
     }
 
     @Override
@@ -118,6 +145,7 @@ public class CheckInCameraFragment extends Fragment {
         outState.putBoolean(STATE_REQUEST_IN_FLIGHT, requestInFlight);
         outState.putBoolean(STATE_CAMERA_REQUESTED, cameraRequested);
         outState.putBoolean(STATE_LOCATION_REQUESTED, locationRequested);
+        outState.putBoolean(STATE_RATIONALE_BEFORE_REQUEST, rationaleBeforeRequest);
     }
 
     /** Hiện giao diện theo quyền hiện có; chỉ tự hỏi quyền nào chưa từng hỏi. */
@@ -155,18 +183,45 @@ public class CheckInCameraFragment extends Fragment {
     private PermissionStatus getCameraStatus() {
         boolean granted = ContextCompat.checkSelfPermission(requireContext(),
                 Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
-        return PermissionStatus.resolve(granted,
-                shouldShowRequestPermissionRationale(Manifest.permission.CAMERA), cameraRequested);
+        return getStatus(KEY_CAMERA_BLOCKED, granted, shouldShowCameraRationale(), cameraRequested);
     }
 
     @NonNull
     private PermissionStatus getLocationStatus() {
         // Chỉ cho vị trí gần đúng (COARSE) cũng tính là đã cấp.
-        boolean shouldShowRationale =
-                shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION)
-                        || shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_COARSE_LOCATION);
-        return PermissionStatus.resolve(LocationHelper.hasLocationPermission(requireContext()),
-                shouldShowRationale, locationRequested);
+        return getStatus(KEY_LOCATION_BLOCKED, LocationHelper.hasLocationPermission(requireContext()),
+                shouldShowLocationRationale(), locationRequested);
+    }
+
+    @NonNull
+    private PermissionStatus getStatus(@NonNull String blockedKey, boolean granted,
+                                       boolean shouldShowRationale, boolean requested) {
+        boolean blocked = getPermissionPrefs().getBoolean(blockedKey, false);
+        if (blocked && (granted || shouldShowRationale)) {
+            // Người dùng đã mở lại quyền trong Cài đặt.
+            blocked = false;
+            setBlocked(blockedKey, false);
+        }
+        return PermissionStatus.resolve(granted, shouldShowRationale, requested, blocked);
+    }
+
+    private boolean shouldShowCameraRationale() {
+        return shouldShowRequestPermissionRationale(Manifest.permission.CAMERA);
+    }
+
+    private boolean shouldShowLocationRationale() {
+        return shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION)
+                || shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_COARSE_LOCATION);
+    }
+
+    /** Lưu lâu dài: mở lại app thì Android không cho biết quyền bị chặn hay chỉ mới bấm Back. */
+    private void setBlocked(@NonNull String key, boolean blocked) {
+        getPermissionPrefs().edit().putBoolean(key, blocked).apply();
+    }
+
+    @NonNull
+    private SharedPreferences getPermissionPrefs() {
+        return requireContext().getSharedPreferences(PREFS_PERMISSIONS, Context.MODE_PRIVATE);
     }
 
     private void requestCameraPermission() {
@@ -174,6 +229,7 @@ public class CheckInCameraFragment extends Fragment {
             return;
         }
         requestInFlight = true;
+        rationaleBeforeRequest = shouldShowCameraRationale();
         cameraPermissionLauncher.launch(Manifest.permission.CAMERA);
     }
 
@@ -182,22 +238,27 @@ public class CheckInCameraFragment extends Fragment {
             return;
         }
         requestInFlight = true;
+        rationaleBeforeRequest = shouldShowLocationRationale();
         locationPermissionLauncher.launch(LOCATION_PERMISSIONS);
     }
 
-    /** Mở trang "Thông tin ứng dụng" của FoodMap; người dùng vào mục Quyền để bật lại. */
-    private void openAppSettings() {
+    /**
+     * Mở trang "Thông tin ứng dụng" của FoodMap; người dùng vào mục Quyền để bật lại.
+     *
+     * @return {@code true} nếu mở được. Khi đó nơi gọi đặt lại cờ "đã hỏi" của đúng quyền liên quan,
+     * vì trong Cài đặt có thể chọn "Luôn hỏi". Nếu vẫn bị chặn thì Android từ chối ngay, không hiện
+     * hộp thoại.
+     */
+    private boolean openAppSettings() {
         Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                 Uri.fromParts("package", requireContext().getPackageName(), null));
         try {
             startActivity(intent);
-            // Trong Cài đặt có thể chọn "Luôn hỏi": cho phép hỏi lại khi quay về. Nếu vẫn bị chặn
-            // thì Android trả lời từ chối ngay, không hiện hộp thoại.
-            cameraRequested = false;
-            locationRequested = false;
+            return true;
         } catch (ActivityNotFoundException e) {
             Log.w(TAG, "Không mở được trang Cài đặt của ứng dụng", e);
             Toast.makeText(requireContext(), R.string.msg_cannot_open_settings, Toast.LENGTH_LONG).show();
+            return false;
         }
     }
 

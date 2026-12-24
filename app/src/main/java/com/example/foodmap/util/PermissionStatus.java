@@ -14,22 +14,36 @@ public enum PermissionStatus {
     PERMANENTLY_DENIED;
 
     /**
-     * Android không có hàm báo "từ chối vĩnh viễn". {@code shouldShowRationale} là {@code false} cả
-     * khi chưa hỏi lần nào lẫn khi bị từ chối vĩnh viễn, nên cần thêm {@code requested} để phân biệt.
+     * {@code shouldShowRationale} là {@code false} trong nhiều trường hợp: chưa hỏi, bấm Back đóng
+     * hộp thoại, hoặc bị chặn. Cần thêm {@code requested} và {@code blocked} để phân biệt.
      *
      * @param granted             quyền đã được cấp chưa
      * @param shouldShowRationale kết quả của {@code shouldShowRequestPermissionRationale()}
      * @param requested           lần mở màn hình này đã hỏi và đã có kết quả chưa
+     * @param blocked             đã từng xác định bị từ chối vĩnh viễn, xem {@link #isBlockedByResult}
      */
     @NonNull
     public static PermissionStatus resolve(boolean granted, boolean shouldShowRationale,
-                                           boolean requested) {
+                                           boolean requested, boolean blocked) {
         if (granted) {
             return GRANTED;
         }
         if (shouldShowRationale) {
             return DENIED;
         }
-        return requested ? PERMANENTLY_DENIED : NOT_REQUESTED;
+        if (!requested) {
+            return NOT_REQUESTED;
+        }
+        return blocked ? PERMANENTLY_DENIED : DENIED;
+    }
+
+    /**
+     * Lần hỏi vừa xong có làm quyền bị từ chối vĩnh viễn không. Dấu hiệu là rationale chuyển từ
+     * {@code true} sang {@code false}: từ chối lần đầu thì rationale thành {@code true}, từ chối lần
+     * nữa thì thành {@code false}. Bấm Back không làm rationale thay đổi.
+     */
+    public static boolean isBlockedByResult(boolean granted, boolean rationaleBefore,
+                                            boolean rationaleAfter) {
+        return !granted && rationaleBefore && !rationaleAfter;
     }
 }
