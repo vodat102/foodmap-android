@@ -8,7 +8,7 @@
 ![Language](https://img.shields.io/badge/language-Java-ED8B00?logo=openjdk&logoColor=white)
 ![Min SDK](https://img.shields.io/badge/minSdk-24-blue)
 ![Database](https://img.shields.io/badge/database-Room-4285F4)
-![Status](https://img.shields.io/badge/status-Sprint%200-orange)
+![Status](https://img.shields.io/badge/status-Sprint%202-orange)
 [![Android CI](https://github.com/vodat102/foodmap-android/actions/workflows/android-ci.yml/badge.svg)](https://github.com/vodat102/foodmap-android/actions/workflows/android-ci.yml)
 
 Đồ án môn **SE114 – Nhập môn ứng dụng di động** · Trường Đại học Công nghệ Thông tin (UIT)
@@ -152,7 +152,7 @@ Dữ liệu quán và món ăn được nạp tự động từ [`app/src/main/a
 ## 🗺️ Lộ trình
 
 - [x] Sprint 0 — Chốt phạm vi, đặc tả sản phẩm v0.3, khởi tạo project, hoàn thành đề cương
-- [ ] Tuần 1 — Dựng khung app: Room, seed JSON, Bottom Navigation, khung 6 màn hình
+- [x] Tuần 1 — Dựng khung app: Room, seed JSON, Bottom Navigation, khung 6 màn hình
 - [ ] Tuần 2 — Các màn hình khám phá quán (tọa độ mặc định); tích hợp camera và GPS
 - [ ] Tuần 3 — Hoàn thiện Check-in, Nhật ký ăn uống, Yêu thích → MVP chạy được
 - [ ] Tuần 4 — Xử lý trường hợp biên (từ chối quyền, dữ liệu lỗi), test chéo, sửa lỗi
