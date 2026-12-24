@@ -2,6 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Camera cho Food Check-in. required="false": máy không có camera vẫn cài và xem quán được. -->
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-permission android:name="android.permission.CAMERA" />
+
     <!-- Vị trí cho Food Check-in và quán gần (util/LocationHelper). Android 12+ bắt buộc khai báo
          cả COARSE khi xin FINE; người dùng có thể chỉ cho phép vị trí gần đúng. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />

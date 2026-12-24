@@ -12,6 +12,14 @@
     <string name = "title_diary">Nhật ký ăn uống</string>
     <string name = "title_favorite">Quán yêu thích</string>
 
+    <string name = "title_camera_permission">Cần quyền Camera</string>
+    <string name = "msg_camera_permission_denied">FoodMap cần Camera để chụp món ăn khi check-in. Hãy cấp quyền để tiếp tục.</string>
+    <string name = "msg_camera_permission_blocked">Quyền Camera đang bị chặn. Hãy mở Cài đặt, chọn Quyền và bật Camera để chụp check-in.</string>
+    <string name = "msg_location_permission_denied">Chưa có quyền Vị trí. Bạn vẫn chụp được, nhưng check-in sẽ không có tọa độ và bạn phải tự chọn quán.</string>
+    <string name = "msg_cannot_open_settings">Không mở được Cài đặt. Hãy tự vào Cài đặt &gt; Ứng dụng &gt; FoodMap.</string>
+    <string name = "btn_grant_permission">Cấp quyền</string>
+    <string name = "btn_open_settings">Mở Cài đặt</string>
+
     <string name = "btn_go_search">Mở tìm kiếm &amp; Lọc</string>
     <string name = "btn_go_detail">Xem Chi tiết quán (mẫu)</string>
     <string name = "btn_go_checkin">Mở Chụp Check-in</string>

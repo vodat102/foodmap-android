@@ -97,7 +97,7 @@ public class LocationHelper {
     public void getCurrentLocation(@NonNull Callback callback) {
         cancel();
 
-        Error preconditionError = checkPreconditions(hasLocationPermission(), isLocationEnabled());
+        Error preconditionError = checkPreconditions(hasLocationPermission(appContext), isLocationEnabled());
         if (preconditionError != null) {
             callback.onError(preconditionError);
             return;
@@ -182,13 +182,13 @@ public class LocationHelper {
      * Có quyền chính xác (FINE) hoặc gần đúng (COARSE) đều được. Với COARSE (Android 12+ cho người
      * dùng chọn "vị trí gần đúng"), sai số có thể tới vài km: nơi gọi xem {@link Location#getAccuracy()}.
      */
-    private boolean hasLocationPermission() {
-        return isGranted(Manifest.permission.ACCESS_FINE_LOCATION)
-                || isGranted(Manifest.permission.ACCESS_COARSE_LOCATION);
+    public static boolean hasLocationPermission(@NonNull Context context) {
+        return isGranted(context, Manifest.permission.ACCESS_FINE_LOCATION)
+                || isGranted(context, Manifest.permission.ACCESS_COARSE_LOCATION);
     }
 
-    private boolean isGranted(@NonNull String permission) {
-        return appContext.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED;
+    private static boolean isGranted(@NonNull Context context, @NonNull String permission) {
+        return context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED;
     }
 
     /** Dịch vụ vị trí của máy có đang bật không (công tắc "Vị trí" trong Cài đặt nhanh). */
