@@ -18,4 +18,11 @@
     <string name = "btn_finish_checkin">Lưu Check-in &amp; sang Nhật ký</string>
     <string name = "cd_navigate_back">Quay lại</string>
 
+    <!-- Repository error messages (S2-01) -->
+    <string name="error_load_foods">Không thể tải danh sách món ăn.</string>
+    <string name="error_load_restaurants">Không thể tải danh sách quán ăn.</string>
+    <string name="error_load_restaurant_detail">Không thể tải thông tin chi tiết quán.</string>
+    <string name="error_restaurant_not_found">Không tìm thấy quán ăn này.</string>
+    <string name="error_invalid_price_range">Khoảng giá không hợp lệ (giá tối thiểu lớn hơn giá tối đa).</string>
+
 </resources>
