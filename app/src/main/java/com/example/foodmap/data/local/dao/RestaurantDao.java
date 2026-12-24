@@ -8,6 +8,7 @@ import androidx.room.Query;
 
 import com.example.foodmap.data.local.entity.Restaurant;
 import com.example.foodmap.data.local.entity.RestaurantFood;
+import com.example.foodmap.data.repository.RestaurantDetail;
 
 import java.util.List;
 
@@ -55,4 +56,17 @@ public interface RestaurantDao {
             Integer maxPrice,
             Double minRating
     );
+    // Lấy danh sách quán có phục vụ một món ăn cụ thể theo foodId
+    @Query("SELECT DISTINCT r.* FROM restaurants r " +
+            "INNER JOIN restaurant_foods rf ON r.id = rf.restaurantId " +
+            "WHERE rf.foodId = :foodId")
+    LiveData<List<Restaurant>> getRestaurantsByFood(long foodId);
+
+    // Lấy thực đơn (món + giá tại quán) cho màn Chi tiết quán (S2-05)
+    @Query("SELECT f.id AS foodId, f.name AS foodName, f.category AS category, rf.price AS price " +
+            "FROM restaurant_foods rf " +
+            "INNER JOIN foods f ON rf.foodId = f.id " +
+            "WHERE rf.restaurantId = :restaurantId " +
+            "ORDER BY f.category ASC, f.name ASC")
+    LiveData<List<RestaurantDetail.MenuItem>> getMenuByRestaurantId(long restaurantId);
 }
