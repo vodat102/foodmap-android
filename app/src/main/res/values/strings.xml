@@ -20,6 +20,19 @@
     <string name = "btn_grant_permission">Cấp quyền</string>
     <string name = "btn_open_settings">Mở Cài đặt</string>
 
+    <string name = "btn_take_photo">Chụp ảnh</string>
+    <string name = "btn_retake_photo">Chụp lại</string>
+    <string name = "cd_check_in_photo">Ảnh món ăn vừa chụp</string>
+    <string name = "msg_capture_failed">Không chụp được ảnh. Hãy thử lại.</string>
+    <string name = "msg_photo_load_failed">Không đọc được ảnh vừa chụp. Hãy chụp lại.</string>
+    <string name = "msg_camera_start_failed">Không mở được camera. Hãy đóng app khác đang dùng camera rồi mở lại màn này.</string>
+    <string name = "msg_no_camera">Máy này không có camera sau nên không chụp check-in được.</string>
+    <string name = "label_check_in_restaurant">Quán</string>
+    <string name = "msg_no_restaurant_selected">Chưa chọn quán</string>
+    <string name = "btn_pick_restaurant">Chọn quán</string>
+    <string name = "hint_check_in_caption">Cảm nhận của bạn</string>
+    <string name = "label_check_in_rating">Số sao</string>
+
     <string name = "btn_go_search">Mở tìm kiếm &amp; Lọc</string>
     <string name = "btn_go_detail">Xem Chi tiết quán (mẫu)</string>
     <string name = "btn_go_checkin">Mở Chụp Check-in</string>
