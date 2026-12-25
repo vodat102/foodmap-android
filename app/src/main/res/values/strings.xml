@@ -90,4 +90,37 @@
     <string name="home_error_generic">Không thể tải danh sách quán. Vui lòng thử lại.</string>
     <string name="home_btn_retry">Thử lại</string>
 
+    <!-- S2-06: Yêu thích -->
+    <string name="favorite_add">Lưu vào Yêu thích</string>
+    <string name="favorite_remove">Bỏ khỏi Yêu thích</string>
+    <string name="favorite_added_msg">Đã thêm vào danh sách Yêu thích</string>
+    <string name="favorite_removed_msg">Đã xóa khỏi danh sách Yêu thích</string>
+    <string name="favorite_empty_title">Chưa có quán yêu thích</string>
+    <string name="favorite_empty_subtitle">Nhấn biểu tượng trái tim ở trang Chi tiết quán để lưu lại những quán bạn thích.</string>
+
+    <string name="favorite_remove_dialog_title">Bỏ lưu quán yêu thích?</string>
+    <string name="favorite_remove_dialog_message">Quán này sẽ bị xóa khỏi danh sách Yêu thích của bạn.</string>
+    <string name="favorite_remove_confirm">Bỏ lưu</string>
+    <string name="favorite_cancel">Hủy</string>
+
+    <!-- Restaurant Detail (S2-05) -->
+    <string name="detail_cd_back">Quay lại</string>
+    <string name="detail_cd_restaurant_image">Ảnh quán %1$s</string>
+    <string name="detail_label_address">Địa chỉ</string>
+    <string name="detail_label_price">Khoảng giá</string>
+    <string name="detail_label_hours">Giờ hoạt động</string>
+    <string name="detail_label_menu">Thực đơn</string>
+    <string name="detail_rating_value">%.1f</string>
+    <string name="detail_price_range">%1$s – %2$s</string>
+    <string name="detail_hours_range">%1$s – %2$s</string>
+    <string name="detail_hours_overnight">%1$s – %2$s (qua đêm)</string>
+    <string name="detail_hours_unknown">Chưa cập nhật</string>
+    <string name="detail_menu_empty">Chưa có thông tin thực đơn cho quán này.</string>
+    <string name="detail_loading">Đang tải thông tin quán…</string>
+    <string name="detail_error_invalid_id">Mã quán ăn không hợp lệ.</string>
+    <string name="detail_error_load">Không thể tải thông tin chi tiết quán.</string>
+    <string name="detail_btn_retry">Thử lại</string>
+    <string name="detail_btn_directions">Chỉ đường</string>
+    <string name="detail_btn_favorite">Yêu thích</string>
+
 </resources>
