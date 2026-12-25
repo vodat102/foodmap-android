@@ -33,9 +33,7 @@
     <string name = "hint_check_in_caption">Cảm nhận của bạn</string>
     <string name = "label_check_in_rating">Số sao</string>
 
-    <string name = "btn_go_search">Mở tìm kiếm &amp; Lọc</string>
     <string name = "btn_go_detail">Xem Chi tiết quán (mẫu)</string>
-    <string name = "btn_go_checkin">Mở Chụp Check-in</string>
     <string name = "btn_finish_checkin">Lưu Check-in &amp; sang Nhật ký</string>
     <string name = "cd_navigate_back">Quay lại</string>
 
@@ -63,5 +61,33 @@
     <string name="diary_empty_subtitle">Chụp món ăn từ Trang chủ để bắt đầu lưu nhật ký ăn uống của bạn.</string>
     <string name="diary_cd_check_in_photo">Ảnh món ăn đã check-in</string>
 
-</resources>
+    <!-- S2-02 & S3-09: Trang chủ -->
+    <string name="home_search_hint">Tìm theo tên món ăn…</string>
+    <string name="home_category_all">Tất cả</string>
+    <string name="home_section_nearby">Quán gần bạn</string>
+    <string name="home_section_top_rated">Quán nổi bật theo đánh giá</string>
+    <string name="home_btn_check_in">Check-in</string>
+    <string name="home_cd_search">Tìm kiếm món ăn</string>
+    <string name="home_cd_restaurant_image">Ảnh minh họa quán ăn</string>
 
+    <string name="home_distance_km">%.1f km</string>
+    <string name="home_distance_m">%d m</string>
+    <string name="home_price_range">%1$s – %2$sđ</string>
+    <string name="home_price_single">%1$sđ</string>
+    <string name="home_rating_format">%.1f</string>
+
+    <string name="home_location_denied_msg">Chưa cấp quyền vị trí. Đang hiển thị quán theo đánh giá cao nhất và ẩn khoảng cách.</string>
+    <string name="home_location_permanently_denied_msg">Quyền vị trí đã bị tắt trong Cài đặt. Đang hiển thị quán theo đánh giá cao nhất.</string>
+    <string name="home_location_gps_off_msg">GPS đang tắt nên chưa tính được khoảng cách. Đang sắp xếp theo đánh giá.</string>
+    <string name="home_location_error_msg">Không lấy được vị trí hiện tại. Đang sắp xếp theo đánh giá.</string>
+    <string name="home_location_action_grant">Cấp quyền</string>
+    <string name="home_location_action_settings">Mở Cài đặt</string>
+    <string name="home_location_action_enable_gps">Bật vị trí</string>
+    <string name="home_location_action_retry">Thử lại</string>
+
+    <string name="home_empty_title">Chưa có quán phù hợp</string>
+    <string name="home_empty_subtitle">Thử chọn danh mục khác hoặc nhấn Tất cả.</string>
+    <string name="home_error_generic">Không thể tải danh sách quán. Vui lòng thử lại.</string>
+    <string name="home_btn_retry">Thử lại</string>
+
+</resources>
