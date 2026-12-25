@@ -123,4 +123,34 @@
     <string name="detail_btn_directions">Chỉ đường</string>
     <string name="detail_btn_favorite">Yêu thích</string>
 
+    <!-- S2-04: Bộ lọc 3 tiêu chí -->
+    <string name="filter_btn_open">Lọc</string>
+    <string name="filter_btn_open_count">Lọc (%1$d)</string>
+    <string name="filter_btn_clear">Xóa lọc</string>
+    <string name="filter_btn_apply">Áp dụng</string>
+    <string name="filter_title">Bộ lọc tìm kiếm</string>
+
+    <string name="filter_price_label">Khoảng giá (VND)</string>
+    <string name="filter_min_price_hint">Từ (vd: 20000)</string>
+    <string name="filter_max_price_hint">Đến (vd: 60000)</string>
+    <string name="filter_error_price_range">Giá tối thiểu phải nhỏ hơn hoặc bằng giá tối đa.</string>
+    <string name="filter_error_price_invalid">Vui lòng nhập số tiền hợp lệ.</string>
+    <string name="filter_error_price_negative">Giá tiền không được âm.</string>
+
+    <string name="filter_rating_label">Đánh giá tối thiểu</string>
+    <string name="filter_rating_all">Tất cả</string>
+    <string name="filter_rating_35">≥ 3.5★</string>
+    <string name="filter_rating_40">≥ 4.0★</string>
+    <string name="filter_rating_45">≥ 4.5★</string>
+
+    <string name="filter_distance_label">Bán kính</string>
+    <string name="filter_distance_all">Không giới hạn</string>
+    <string name="filter_distance_1km">≤ 1 km</string>
+    <string name="filter_distance_3km">≤ 3 km</string>
+    <string name="filter_distance_5km">≤ 5 km</string>
+    <string name="filter_distance_no_gps">Chưa có vị trí — tắt lọc khoảng cách, sắp theo đánh giá.</string>
+
+    <string name="filter_active_summary">Đang áp dụng %1$d tiêu chí lọc</string>
+    <string name="filter_empty_subtitle">Thử bỏ bớt điều kiện hoặc nhấn Xóa lọc.</string>
+
 </resources>
