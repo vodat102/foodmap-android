@@ -107,11 +107,23 @@ public class HomeRestaurantAdapter
             binding.tvRating.setText(String.format(VI_LOCALE, ctx.getString(R.string.home_rating_format), r.getRating()));
 
             // S3-09: chỉ hiện khoảng cách khi có tọa độ thật; null -> ẩn
+            // S3-09: chỉ hiện khoảng cách khi có tọa độ thật; dưới 1 km hiện mét thay vì "0,0 km"
             Double distanceKm = item.getDistanceKm();
             if (distanceKm != null) {
                 binding.tvDistance.setVisibility(View.VISIBLE);
-                binding.tvDistance.setText(String.format(
-                        VI_LOCALE, ctx.getString(R.string.home_distance_km), distanceKm));
+                if (distanceKm < 1.0) {
+                    int meters = (int) Math.round(distanceKm * 1000.0);
+                    if (meters >= 1000) {
+                        binding.tvDistance.setText(String.format(
+                                VI_LOCALE, ctx.getString(R.string.home_distance_km), distanceKm));
+                    } else {
+                        binding.tvDistance.setText(String.format(
+                                VI_LOCALE, ctx.getString(R.string.home_distance_m), meters));
+                    }
+                } else {
+                    binding.tvDistance.setText(String.format(
+                            VI_LOCALE, ctx.getString(R.string.home_distance_km), distanceKm));
+                }
             } else {
                 binding.tvDistance.setVisibility(View.GONE);
             }

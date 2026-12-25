@@ -46,11 +46,12 @@ public class HomeViewModel extends AndroidViewModel {
     @Nullable
     private Double currentLng;
     private boolean hasRequestedLocationOnce = false;
+    private boolean rationaleBeforeLocationRequest = false;
+    private boolean locationPermissionBlocked = false;
     private boolean hasLoadedRestaurants = false;
 
     public HomeViewModel(@NonNull Application application) {
         super(application);
-        // TODO: Đối chiếu đúng constructor của FoodRepository / RestaurantRepository ở S2-01
         this.foodRepository = new FoodRepository(application);
         this.restaurantRepository = new RestaurantRepository(application);
         this.categoriesLiveData = foodRepository.getAllCategories();
@@ -78,6 +79,22 @@ public class HomeViewModel extends AndroidViewModel {
 
     public void markLocationRequested() {
         hasRequestedLocationOnce = true;
+    }
+    public boolean getRationaleBeforeLocationRequest() {
+        return rationaleBeforeLocationRequest;
+    }
+
+    public boolean isLocationPermissionBlocked() {
+        return locationPermissionBlocked;
+    }
+
+    public void recordLocationPermissionRequest(boolean rationaleBefore) {
+        hasRequestedLocationOnce = true;
+        rationaleBeforeLocationRequest = rationaleBefore;
+    }
+
+    public void setLocationPermissionBlocked(boolean blocked) {
+        locationPermissionBlocked = blocked;
     }
 
     public void selectCategory(@Nullable String category) {

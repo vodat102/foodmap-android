@@ -69,6 +69,7 @@
     <string name="home_cd_refresh">Làm mới danh sách</string>
 
     <string name="home_distance_km">%.1f km</string>
+    <string name="home_distance_m">%d m</string>
     <string name="home_price_range">%1$s – %2$sđ</string>
     <string name="home_price_single">%1$sđ</string>
     <string name="home_rating_format">%.1f</string>

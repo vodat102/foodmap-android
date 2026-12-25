@@ -33,6 +33,7 @@ import com.example.foodmap.util.Resource;
 import com.google.android.material.chip.Chip;
 
 import java.util.List;
+import com.example.foodmap.util.PermissionStatus;
 
 public class HomeFragment extends Fragment {
 
@@ -47,15 +48,28 @@ public class HomeFragment extends Fragment {
             registerForActivityResult(
                     new ActivityResultContracts.RequestMultiplePermissions(),
                     result -> {
+                        if (!isAdded() || viewModel == null) {
+                            return;
+                        }
                         boolean fineGranted = Boolean.TRUE.equals(
                                 result.get(Manifest.permission.ACCESS_FINE_LOCATION));
                         boolean coarseGranted = Boolean.TRUE.equals(
                                 result.get(Manifest.permission.ACCESS_COARSE_LOCATION));
 
                         if (fineGranted || coarseGranted) {
+                            viewModel.setLocationPermissionBlocked(false);
                             fetchCurrentLocation();
                         } else {
-                            viewModel.updateLocation(null, null, resolveDeniedState(), false);
+                            boolean rationaleAfter = shouldShowLocationRationale();
+                            if (PermissionStatus.isBlockedByResult(
+                                    false,
+                                    viewModel.getRationaleBeforeLocationRequest(),
+                                    rationaleAfter)) {
+                                viewModel.setLocationPermissionBlocked(true);
+                            }
+                            LocationState state = resolveLocationStateFromPermission(
+                                    false, rationaleAfter);
+                            viewModel.updateLocation(null, null, state, false);
                         }
                     });
 
@@ -72,7 +86,7 @@ public class HomeFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        viewModel = new ViewModelProvider(this).get(HomeViewModel.class);
+        viewModel = new ViewModelProvider(requireActivity()).get(HomeViewModel.class);
         locationHelper = new LocationHelper(requireContext());
 
         setupRecyclerView();
@@ -87,6 +101,7 @@ public class HomeFragment extends Fragment {
         LocationState currentState = viewModel.getLocationState().getValue();
         if (currentState == LocationState.LOADING) {
             if (hasLocationPermission()) {
+                viewModel.setLocationPermissionBlocked(false);
                 fetchCurrentLocation();
             } else if (!viewModel.hasRequestedLocationOnce()) {
                 requestLocationPermission();
@@ -102,6 +117,7 @@ public class HomeFragment extends Fragment {
         }
         LocationState currentState = viewModel.getLocationState().getValue();
         if (hasLocationPermission()) {
+            viewModel.setLocationPermissionBlocked(false);
             // Người dùng vừa cấp quyền hoặc bật GPS từ Cài đặt quay về
             if (currentState == LocationState.PERMISSION_DENIED
                     || currentState == LocationState.PERMISSION_PERMANENTLY_DENIED
@@ -110,7 +126,9 @@ public class HomeFragment extends Fragment {
             }
         } else if (currentState == LocationState.AVAILABLE) {
             // Người dùng vừa thu hồi quyền trong Cài đặt
-            viewModel.updateLocation(null, null, LocationState.PERMISSION_DENIED, false);
+            LocationState nextState = resolveLocationStateFromPermission(
+                    false, shouldShowLocationRationale());
+            viewModel.updateLocation(null, null, nextState, false);
         }
     }
 
@@ -275,7 +293,11 @@ public class HomeFragment extends Fragment {
             } else {
                 binding.layoutEmpty.setVisibility(View.GONE);
                 binding.rvRestaurants.setVisibility(View.VISIBLE);
-                adapter.submitList(data);
+                adapter.submitList(data, () -> {
+                    if (binding != null) {
+                        binding.rvRestaurants.scrollToPosition(0);
+                    }
+                });
             }
         }
     }
@@ -289,18 +311,26 @@ public class HomeFragment extends Fragment {
                 || coarse == PackageManager.PERMISSION_GRANTED;
     }
 
-    private LocationState resolveDeniedState() {
-        boolean showRationale = shouldShowRequestPermissionRationale(
-                Manifest.permission.ACCESS_FINE_LOCATION)
-                || shouldShowRequestPermissionRationale(
-                Manifest.permission.ACCESS_COARSE_LOCATION);
-        return showRationale
-                ? LocationState.PERMISSION_DENIED
-                : LocationState.PERMISSION_PERMANENTLY_DENIED;
+    private boolean shouldShowLocationRationale() {
+        return shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION)
+                || shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_COARSE_LOCATION);
+    }
+
+    @NonNull
+    private LocationState resolveLocationStateFromPermission(
+            boolean granted, boolean shouldShowRationale) {
+        PermissionStatus status = PermissionStatus.resolve(
+                granted,
+                shouldShowRationale,
+                viewModel.hasRequestedLocationOnce(),
+                viewModel.isLocationPermissionBlocked());
+        return status == PermissionStatus.PERMANENTLY_DENIED
+                ? LocationState.PERMISSION_PERMANENTLY_DENIED
+                : LocationState.PERMISSION_DENIED;
     }
 
     private void requestLocationPermission() {
-        viewModel.markLocationRequested();
+        viewModel.recordLocationPermissionRequest(shouldShowLocationRationale());
         locationPermissionLauncher.launch(new String[]{
                 Manifest.permission.ACCESS_FINE_LOCATION,
                 Manifest.permission.ACCESS_COARSE_LOCATION
@@ -325,6 +355,7 @@ public class HomeFragment extends Fragment {
                     return;
                 }
                 binding.btnLocationAction.setEnabled(true);
+                viewModel.setLocationPermissionBlocked(false);
                 viewModel.updateLocation(
                         location.getLatitude(),
                         location.getLongitude(),
@@ -341,7 +372,8 @@ public class HomeFragment extends Fragment {
                 LocationState nextState;
                 switch (error) {
                     case PERMISSION_DENIED:
-                        nextState = resolveDeniedState();
+                        nextState = resolveLocationStateFromPermission(
+                                false, shouldShowLocationRationale());
                         break;
                     case LOCATION_DISABLED:
                         nextState = LocationState.GPS_OFF;
@@ -369,7 +401,7 @@ public class HomeFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-        // PR #68 (c0b4461): Fragment phải hủy request GPS trong onDestroyView()
+        // Hủy request GPS khi view bị hủy để tránh callback trễ
         if (locationHelper != null) {
             locationHelper.cancel();
             locationHelper = null;
