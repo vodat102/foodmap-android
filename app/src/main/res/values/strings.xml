@@ -55,7 +55,7 @@
     <string name="search_btn_retry">Thử lại</string>
     <string name="search_matched_foods">Món khớp: %1$s</string>
     <string name="search_price_range">%1$s – %2$sđ</string>
-    <string name="search_rating_format">%.1f</string>
+    <string name="search_rating_format">%.1f ★</string>
     <string name="search_cd_default_food_image">Ảnh quán ăn mặc định</string>
 
 </resources>

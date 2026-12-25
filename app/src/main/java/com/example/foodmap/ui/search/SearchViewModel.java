@@ -8,9 +8,14 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
 
+import com.example.foodmap.R;
+import com.example.foodmap.data.local.entity.Restaurant;
 import com.example.foodmap.data.repository.RestaurantRepository;
+import com.example.foodmap.data.repository.RestaurantWithDistance;
+import com.example.foodmap.util.Resource;
 import com.example.foodmap.util.TextNormalizer;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -29,8 +34,10 @@ public class SearchViewModel extends AndroidViewModel {
     }
 
     public static class UiState {
-        @NonNull public final Status status;
-        @NonNull public final List<SearchResultItem> items;
+        @NonNull
+        public final Status status;
+        @NonNull
+        public final List<SearchResultItem> items;
         public final int errorResId; // 0 nếu không lỗi
 
         public UiState(@NonNull Status status, @NonNull List<SearchResultItem> items, int errorResId) {
@@ -75,7 +82,7 @@ public class SearchViewModel extends AndroidViewModel {
         lastRawQuery = safeRaw;
         String normalized = TextNormalizer.normalize(safeRaw);
 
-        // Nếu xóa trắng ô tìm kiếm -> về trạng thái gợi ý ban đầu
+        // Nếu xóa trắng ô tìm kiếm (hoặc chỉ toàn khoảng trắng/dấu câu) -> về gợi ý ban đầu
         if (normalized.isEmpty()) {
             detachCurrentSource();
             lastNormalizedQuery = "";
@@ -95,15 +102,56 @@ public class SearchViewModel extends AndroidViewModel {
         detachCurrentSource();
         uiState.setValue(new UiState(Status.LOADING, Collections.emptyList(), 0));
 
-        // TODO: Thay lời gọi bên dưới bằng đúng tên hàm + kiểu trả về trong Repository của S2-01!
-        // Luồng chuẩn:
-        // 1. Gọi restaurantRepository.<tên_hàm_tìm_quán_theo_tên_món>(normalized)
-        //    (nếu S2-01 đã trả LiveData<Resource<List<...>>>).
-        // 2. Bên trong uiState.addSource(source, resource -> { ... }):
-        //    - Nếu LOADING -> uiState.setValue(new UiState(Status.LOADING, emptyList, 0))
-        //    - Nếu ERROR   -> uiState.setValue(new UiState(Status.ERROR, emptyList, resource.errorResId))
-        //    - Nếu SUCCESS -> map sang List<SearchResultItem> (gộp theo restaurantId nếu có món trùng);
-        //                     nếu rỗng -> Status.EMPTY, ngược lại -> Status.SUCCESS.
+        LiveData<Resource<List<RestaurantWithDistance>>> source =
+                restaurantRepository.searchAndFilterRestaurants(
+                        safeRaw, null, null, null, null, null, null);
+        currentSource = source;
+
+        uiState.addSource(source, resource -> {
+            if (resource == null) {
+                return;
+            }
+            switch (resource.getStatus()) {
+                case LOADING:
+                    uiState.setValue(new UiState(Status.LOADING, Collections.emptyList(), 0));
+                    break;
+                case ERROR:
+                    int errorRes = resource.getMessageRes() != Resource.NO_MESSAGE
+                            ? resource.getMessageRes()
+                            : R.string.search_error_generic;
+                    uiState.setValue(new UiState(Status.ERROR, Collections.emptyList(), errorRes));
+                    break;
+                case SUCCESS:
+                    List<SearchResultItem> items = mapResults(resource.getData());
+                    Status nextStatus = items.isEmpty() ? Status.EMPTY : Status.SUCCESS;
+                    uiState.setValue(new UiState(nextStatus, items, 0));
+                    break;
+            }
+        });
+    }
+
+    @NonNull
+    private List<SearchResultItem> mapResults(@Nullable List<RestaurantWithDistance> data) {
+        if (data == null || data.isEmpty()) {
+            return Collections.emptyList();
+        }
+        List<SearchResultItem> items = new ArrayList<>(data.size());
+        for (RestaurantWithDistance entry : data) {
+            if (entry == null || entry.getRestaurant() == null) {
+                continue;
+            }
+            Restaurant r = entry.getRestaurant();
+            items.add(new SearchResultItem(
+                    r.getId(),
+                    r.getName() != null ? r.getName() : "",
+                    r.getAddress() != null ? r.getAddress() : "",
+                    "",
+                    r.getPriceMin(),
+                    r.getPriceMax(),
+                    r.getRating(),
+                    r.getImageName()));
+        }
+        return items;
     }
 
     private void detachCurrentSource() {

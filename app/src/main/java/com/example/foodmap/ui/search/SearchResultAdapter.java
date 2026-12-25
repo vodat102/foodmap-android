@@ -65,7 +65,7 @@ public class SearchResultAdapter extends ListAdapter<SearchResultItem, SearchRes
             super(binding.getRoot());
             this.binding = binding;
             binding.getRoot().setOnClickListener(v -> {
-                int pos = getAdapterPosition();
+                int pos = getBindingAdapterPosition();
                 if (pos != RecyclerView.NO_POSITION) {
                     listener.onItemClick(getItem(pos).getRestaurantId());
                 }
@@ -76,10 +76,8 @@ public class SearchResultAdapter extends ListAdapter<SearchResultItem, SearchRes
             Context context = binding.getRoot().getContext();
             binding.tvRestaurantName.setText(item.getRestaurantName());
             binding.tvAddress.setText(item.getAddress());
-            binding.tvRating.setText(String.format(
-                    Locale.getDefault(),
-                    context.getString(R.string.search_rating_format),
-                    item.getRating()) + " ★");
+            binding.tvRating.setText(
+                    context.getString(R.string.search_rating_format, item.getRating()));
 
             if (item.getMatchedFoods().isEmpty()) {
                 binding.tvMatchedFoods.setVisibility(View.GONE);
