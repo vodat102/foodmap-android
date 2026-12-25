@@ -18,4 +18,9 @@
     <string name = "btn_finish_checkin">Lưu Check-in &amp; sang Nhật ký</string>
     <string name = "cd_navigate_back">Quay lại</string>
 
+    <!-- S2-07: Diary screen (Screen 5) -->
+    <string name="diary_empty_title">Chưa có check-in nào</string>
+    <string name="diary_empty_subtitle">Chụp món ăn từ Trang chủ để bắt đầu lưu nhật ký ăn uống của bạn.</string>
+    <string name="cd_check_in_photo">Ảnh món ăn đã check-in</string>
+
 </resources>
