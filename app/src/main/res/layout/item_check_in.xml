@@ -20,7 +20,7 @@
             android:layout_width="88dp"
             android:layout_height="88dp"
             android:background="?attr/colorSurfaceVariant"
-            android:contentDescription="@string/cd_check_in_photo"
+            android:contentDescription="@string/diary_cd_check_in_photo"
             android:scaleType="centerCrop"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"

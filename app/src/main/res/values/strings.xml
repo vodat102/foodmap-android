@@ -12,15 +12,55 @@
     <string name = "title_diary">Nhật ký ăn uống</string>
     <string name = "title_favorite">Quán yêu thích</string>
 
+    <string name = "title_camera_permission">Cần quyền Camera</string>
+    <string name = "msg_camera_permission_denied">FoodMap cần Camera để chụp món ăn khi check-in. Hãy cấp quyền để tiếp tục.</string>
+    <string name = "msg_camera_permission_blocked">Quyền Camera đang bị chặn. Hãy mở Cài đặt, chọn Quyền và bật Camera để chụp check-in.</string>
+    <string name = "msg_location_permission_denied">Chưa có quyền Vị trí. Bạn vẫn chụp được, nhưng check-in sẽ không có tọa độ và bạn phải tự chọn quán.</string>
+    <string name = "msg_cannot_open_settings">Không mở được Cài đặt. Hãy tự vào Cài đặt &gt; Ứng dụng &gt; FoodMap.</string>
+    <string name = "btn_grant_permission">Cấp quyền</string>
+    <string name = "btn_open_settings">Mở Cài đặt</string>
+
+    <string name = "btn_take_photo">Chụp ảnh</string>
+    <string name = "btn_retake_photo">Chụp lại</string>
+    <string name = "cd_check_in_photo">Ảnh món ăn vừa chụp</string>
+    <string name = "msg_capture_failed">Không chụp được ảnh. Hãy thử lại.</string>
+    <string name = "msg_photo_load_failed">Không đọc được ảnh vừa chụp. Hãy chụp lại.</string>
+    <string name = "msg_camera_start_failed">Không mở được camera. Hãy đóng app khác đang dùng camera rồi mở lại màn này.</string>
+    <string name = "msg_no_camera">Máy này không có camera sau nên không chụp check-in được.</string>
+    <string name = "label_check_in_restaurant">Quán</string>
+    <string name = "msg_no_restaurant_selected">Chưa chọn quán</string>
+    <string name = "btn_pick_restaurant">Chọn quán</string>
+    <string name = "hint_check_in_caption">Cảm nhận của bạn</string>
+    <string name = "label_check_in_rating">Số sao</string>
+
     <string name = "btn_go_search">Mở tìm kiếm &amp; Lọc</string>
     <string name = "btn_go_detail">Xem Chi tiết quán (mẫu)</string>
     <string name = "btn_go_checkin">Mở Chụp Check-in</string>
     <string name = "btn_finish_checkin">Lưu Check-in &amp; sang Nhật ký</string>
     <string name = "cd_navigate_back">Quay lại</string>
 
+    <!-- Repository error messages (S2-01) -->
+    <string name="error_load_foods">Không thể tải danh sách món ăn.</string>
+    <string name="error_load_restaurants">Không thể tải danh sách quán ăn.</string>
+    <string name="error_load_restaurant_detail">Không thể tải thông tin chi tiết quán.</string>
+    <string name="error_restaurant_not_found">Không tìm thấy quán ăn này.</string>
+    <string name="error_invalid_price_range">Khoảng giá không hợp lệ (giá tối thiểu lớn hơn giá tối đa).</string>
+
+    <!-- S2-03: Tìm kiếm theo tên món -->
+    <string name="search_hint">Nhập tên món ăn (vd: bún bò, cơm tấm)</string>
+    <string name="search_initial_hint">Nhập tên món ăn để tìm quán phù hợp.</string>
+    <string name="search_empty_title">Không tìm thấy quán phù hợp</string>
+    <string name="search_empty_subtitle">Thử từ khóa khác hoặc kiểm tra chính tả nhé.</string>
+    <string name="search_error_generic">Không thể tải kết quả tìm kiếm. Vui lòng thử lại.</string>
+    <string name="search_btn_retry">Thử lại</string>
+    <string name="search_matched_foods">Món khớp: %1$s</string>
+    <string name="search_price_range">%1$s – %2$sđ</string>
+    <string name="search_rating_format">%.1f ★</string>
+    <string name="search_cd_default_food_image">Ảnh quán ăn mặc định</string>
+
     <!-- S2-07: Diary screen (Screen 5) -->
     <string name="diary_empty_title">Chưa có check-in nào</string>
     <string name="diary_empty_subtitle">Chụp món ăn từ Trang chủ để bắt đầu lưu nhật ký ăn uống của bạn.</string>
-    <string name="cd_check_in_photo">Ảnh món ăn đã check-in</string>
+    <string name="diary_cd_check_in_photo">Ảnh món ăn đã check-in</string>
 
 </resources>
