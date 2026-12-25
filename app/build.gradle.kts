@@ -66,10 +66,14 @@ dependencies {
     implementation(libs.camera.camera2)
     implementation(libs.camera.lifecycle)
     implementation(libs.camera.view)
+    // CameraX dùng lớp này trong API nhưng không khai báo kèm: thiếu thì javac báo lỗi
+    implementation(libs.concurrent.futures)
     implementation(libs.play.services.location)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.room.testing)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
+
+    implementation(libs.recyclerview)
 }
