@@ -11,6 +11,7 @@ constraintlayout = "2.1.4"
 room = "2.8.5"
 lifecycle = "2.11.1"
 camerax = "1.7.0"
+concurrentFutures = "1.1.0"
 playServicesLocation = "21.4.0"
 gson = "2.15.0"
 
@@ -31,6 +32,7 @@ camera-core = { group = "androidx.camera", name = "camera-core", version.ref = "
 camera-camera2 = { group = "androidx.camera", name = "camera-camera2", version.ref = "camerax" }
 camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "camerax" }
 camera-view = { group = "androidx.camera", name = "camera-view", version.ref = "camerax" }
+concurrent-futures = { group = "androidx.concurrent", name = "concurrent-futures", version.ref = "concurrentFutures" }
 play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playServicesLocation" }
 gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
 
