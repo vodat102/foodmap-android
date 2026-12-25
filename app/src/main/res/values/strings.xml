@@ -46,4 +46,16 @@
     <string name="error_restaurant_not_found">Không tìm thấy quán ăn này.</string>
     <string name="error_invalid_price_range">Khoảng giá không hợp lệ (giá tối thiểu lớn hơn giá tối đa).</string>
 
+    <!-- S2-03: Tìm kiếm theo tên món -->
+    <string name="search_hint">Nhập tên món ăn (vd: bún bò, cơm tấm)</string>
+    <string name="search_initial_hint">Nhập tên món ăn để tìm quán phù hợp.</string>
+    <string name="search_empty_title">Không tìm thấy quán phù hợp</string>
+    <string name="search_empty_subtitle">Thử từ khóa khác hoặc kiểm tra chính tả nhé.</string>
+    <string name="search_error_generic">Không thể tải kết quả tìm kiếm. Vui lòng thử lại.</string>
+    <string name="search_btn_retry">Thử lại</string>
+    <string name="search_matched_foods">Món khớp: %1$s</string>
+    <string name="search_price_range">%1$s – %2$sđ</string>
+    <string name="search_rating_format">%.1f</string>
+    <string name="search_cd_default_food_image">Ảnh quán ăn mặc định</string>
+
 </resources>
