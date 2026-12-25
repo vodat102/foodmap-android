@@ -33,9 +33,7 @@
     <string name = "hint_check_in_caption">Cảm nhận của bạn</string>
     <string name = "label_check_in_rating">Số sao</string>
 
-    <string name = "btn_go_search">Mở tìm kiếm &amp; Lọc</string>
     <string name = "btn_go_detail">Xem Chi tiết quán (mẫu)</string>
-    <string name = "btn_go_checkin">Mở Chụp Check-in</string>
     <string name = "btn_finish_checkin">Lưu Check-in &amp; sang Nhật ký</string>
     <string name = "cd_navigate_back">Quay lại</string>
 
@@ -58,6 +56,11 @@
     <string name="search_rating_format">%.1f ★</string>
     <string name="search_cd_default_food_image">Ảnh quán ăn mặc định</string>
 
+    <!-- S2-07: Diary screen (Screen 5) -->
+    <string name="diary_empty_title">Chưa có check-in nào</string>
+    <string name="diary_empty_subtitle">Chụp món ăn từ Trang chủ để bắt đầu lưu nhật ký ăn uống của bạn.</string>
+    <string name="diary_cd_check_in_photo">Ảnh món ăn đã check-in</string>
+
     <!-- S2-02 & S3-09: Trang chủ -->
     <string name="home_search_hint">Tìm theo tên món ăn…</string>
     <string name="home_category_all">Tất cả</string>
@@ -66,7 +69,6 @@
     <string name="home_btn_check_in">Check-in</string>
     <string name="home_cd_search">Tìm kiếm món ăn</string>
     <string name="home_cd_restaurant_image">Ảnh minh họa quán ăn</string>
-    <string name="home_cd_refresh">Làm mới danh sách</string>
 
     <string name="home_distance_km">%.1f km</string>
     <string name="home_distance_m">%d m</string>
