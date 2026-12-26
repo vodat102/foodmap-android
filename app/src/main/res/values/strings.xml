@@ -30,6 +30,9 @@
     <string name = "label_check_in_restaurant">Quán</string>
     <string name = "msg_no_restaurant_selected">Chưa chọn quán</string>
     <string name = "btn_pick_restaurant">Chọn quán</string>
+    <string name = "msg_suggested_restaurant">Gợi ý: %1$s (cách %2$s)</string>
+    <string name = "check_in_no_restaurant">Không gắn quán</string>
+    <string name = "pick_restaurant_search_hint">Tìm theo tên quán</string>
     <string name = "hint_check_in_caption">Cảm nhận của bạn</string>
     <string name = "label_check_in_rating">Số sao</string>
     <string name = "msg_captured_at">Chụp lúc %1$s</string>

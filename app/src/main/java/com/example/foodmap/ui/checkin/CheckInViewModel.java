@@ -13,9 +13,12 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Transformations;
 
 import com.example.foodmap.R;
 import com.example.foodmap.data.repository.CheckInRepository;
+import com.example.foodmap.data.repository.RestaurantRepository;
+import com.example.foodmap.data.repository.RestaurantWithDistance;
 import com.example.foodmap.util.AppExecutors;
 import com.example.foodmap.util.LocationHelper;
 import com.example.foodmap.util.PhotoLoader;
@@ -23,6 +26,7 @@ import com.example.foodmap.util.PhotoStorage;
 import com.example.foodmap.util.Resource;
 
 import java.io.File;
+import java.util.List;
 
 /**
  * Trạng thái màn Chụp Check-in, giữ qua xoay màn hình: xem trước → đang chụp → xem lại
@@ -46,6 +50,10 @@ public class CheckInViewModel extends AndroidViewModel {
     private final MediatorLiveData<CaptureStatus> status = new MediatorLiveData<>(CaptureStatus.PREVIEW);
     private final MutableLiveData<Bitmap> photo = new MutableLiveData<>();
     private final MutableLiveData<CaptureInfo> captureInfo = new MutableLiveData<>();
+    /** Mọi quán, gần vị trí chụp nhất lên đầu; không có vị trí thì xếp theo đánh giá. */
+    private final LiveData<Resource<List<RestaurantWithDistance>>> restaurants;
+    private final MediatorLiveData<RestaurantChoice> restaurantChoice =
+            new MediatorLiveData<>(RestaurantChoice.NONE);
     private final MediatorLiveData<Boolean> canSave = new MediatorLiveData<>(false);
     private final MutableLiveData<Boolean> captionError = new MutableLiveData<>(false);
     private final MutableLiveData<Boolean> ratingError = new MutableLiveData<>(false);
@@ -61,9 +69,17 @@ public class CheckInViewModel extends AndroidViewModel {
         photoStorage = new PhotoStorage(application);
         locationHelper = new LocationHelper(application);
         checkInRepository = new CheckInRepository(application);
+        RestaurantRepository restaurantRepository = new RestaurantRepository(application);
+        // Có vị trí hoặc chụp lại thì captureInfo đổi, danh sách quán được tính lại theo.
+        restaurants = Transformations.switchMap(captureInfo, info ->
+                restaurantRepository.getAllRestaurants(
+                        info == null ? null : info.getLatitude(),
+                        info == null ? null : info.getLongitude()));
+        restaurantChoice.addSource(restaurants, this::updateSuggestion);
         canSave.addSource(status, value -> canSave.setValue(isReadyToSave()));
         canSave.addSource(photo, value -> canSave.setValue(isReadyToSave()));
         canSave.addSource(captureInfo, value -> canSave.setValue(isReadyToSave()));
+        canSave.addSource(restaurants, value -> canSave.setValue(isReadyToSave()));
         AppExecutors.io().execute(() -> {
             if (!photoStorage.prepareDirectory()) {
                 Log.w(TAG, "Không tạo được thư mục ảnh check-in");
@@ -88,7 +104,45 @@ public class CheckInViewModel extends AndroidViewModel {
         return captureInfo;
     }
 
-    /** Nút Lưu bật khi đã đọc được ảnh và đã biết kết quả vị trí, kể cả không có vị trí. */
+    @NonNull
+    LiveData<Resource<List<RestaurantWithDistance>>> getRestaurants() {
+        return restaurants;
+    }
+
+    @NonNull
+    LiveData<RestaurantChoice> getRestaurantChoice() {
+        return restaurantChoice;
+    }
+
+    /** @param restaurant null khi người dùng chọn không gắn quán */
+    @MainThread
+    void pickRestaurant(@Nullable RestaurantWithDistance restaurant) {
+        restaurantChoice.setValue(RestaurantChoice.picked(restaurant));
+    }
+
+    /** Người dùng đã tự chọn thì giữ nguyên, kể cả khi vị trí về trễ hoặc chụp lại. */
+    private void updateSuggestion(@NonNull Resource<List<RestaurantWithDistance>> result) {
+        if (getChoice().isPickedByUser()) {
+            return;
+        }
+        CaptureInfo info = captureInfo.getValue();
+        List<RestaurantWithDistance> data = result.getData();
+        restaurantChoice.setValue(info == null || data == null
+                ? RestaurantChoice.NONE
+                : RestaurantChoice.suggested(
+                        RestaurantSuggester.suggest(data, info.getAccuracyMeters())));
+    }
+
+    @NonNull
+    private RestaurantChoice getChoice() {
+        RestaurantChoice choice = restaurantChoice.getValue();
+        return choice == null ? RestaurantChoice.NONE : choice;
+    }
+
+    /**
+     * Nút Lưu bật khi đã đọc được ảnh, đã biết kết quả vị trí (kể cả không có vị trí) và đã tính
+     * xong gợi ý quán.
+     */
     @NonNull
     public LiveData<Boolean> getCanSave() {
         return canSave;
@@ -197,8 +251,11 @@ public class CheckInViewModel extends AndroidViewModel {
 
     private boolean isReadyToSave() {
         CaptureInfo info = captureInfo.getValue();
+        Resource<List<RestaurantWithDistance>> restaurantList = restaurants.getValue();
         return status.getValue() == CaptureStatus.REVIEW && photoFile != null
-                && photo.getValue() != null && info != null && !info.isLocating();
+                && photo.getValue() != null && info != null && !info.isLocating()
+                && restaurantList != null
+                && restaurantList.getStatus() != Resource.Status.LOADING;
     }
 
     /**
@@ -220,9 +277,9 @@ public class CheckInViewModel extends AndroidViewModel {
 
         CaptureInfo info = captureInfo.getValue();
         status.setValue(CaptureStatus.SAVING);
-        // restaurantId là null cho tới khi có bước chọn quán (S3-02).
         LiveData<Resource<Long>> saveResult = checkInRepository.addCheckIn(photoFile.getPath(),
-                info.getLatitude(), info.getLongitude(), info.getCapturedAt(), null, caption, rating);
+                info.getLatitude(), info.getLongitude(), info.getCapturedAt(),
+                getChoice().getRestaurantId(), caption, rating);
         // Nghe kết quả ở đây, không ở Fragment: xoay màn hình không làm lưu lại lần nữa.
         status.addSource(saveResult, result -> {
             if (result.getStatus() == Resource.Status.LOADING) {

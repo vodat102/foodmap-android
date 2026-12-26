@@ -60,13 +60,12 @@
                 android:text="@string/msg_no_restaurant_selected"
                 android:textAppearance="?attr/textAppearanceBodyLarge" />
 
-            <!-- Bật ở S3-02 -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_pick_restaurant"
                 style="?attr/materialButtonOutlinedStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:enabled="false"
+                android:layout_marginStart="12dp"
                 android:text="@string/btn_pick_restaurant" />
         </LinearLayout>
 
