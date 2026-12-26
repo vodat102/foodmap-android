@@ -1,0 +1,149 @@
+package com.example.foodmap.ui.restaurant;
+
+import android.content.res.AssetManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
+import android.widget.ImageView;
+
+import androidx.annotation.DrawableRes;
+import androidx.annotation.MainThread;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import com.example.foodmap.util.AppExecutors;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.lang.ref.WeakReference;
+
+/**
+ * Nạp ảnh quán từ thư mục {@code assets/images/} trên luồng nền {@link AppExecutors#io()}.
+ * Chặn path traversal, giảm mẫu bằng {@code inSampleSize}, gắn tag để tránh ghi đè sai
+ * khi đổi quán nhanh hoặc View bị hủy, và luôn rơi về drawable mặc định khi lỗi/thiếu ảnh.
+ */
+public final class AssetImageLoader {
+
+    private static final String TAG = "AssetImageLoader";
+    private static final String IMAGES_DIR = "images/";
+    private static final int DEFAULT_MAX_WIDTH_PX = 1080;
+    private static final int DEFAULT_MAX_HEIGHT_PX = 720;
+
+    private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
+
+    private AssetImageLoader() {
+    }
+
+    @MainThread
+    public static void load(
+            @NonNull ImageView imageView,
+            @Nullable String imageName,
+            @DrawableRes int placeholderResId) {
+        load(imageView, imageName, placeholderResId, DEFAULT_MAX_WIDTH_PX, DEFAULT_MAX_HEIGHT_PX);
+    }
+
+    @MainThread
+    public static void load(
+            @NonNull ImageView imageView,
+            @Nullable String imageName,
+            @DrawableRes int placeholderResId,
+            int maxWidthPx,
+            int maxHeightPx) {
+        String safeName = sanitizeImageName(imageName);
+        imageView.setImageResource(placeholderResId);
+        if (safeName == null) {
+            imageView.setTag(null);
+            return;
+        }
+
+        String assetPath = IMAGES_DIR + safeName;
+        imageView.setTag(assetPath);
+
+        AssetManager assets = imageView.getContext().getApplicationContext().getAssets();
+        WeakReference<ImageView> imageViewRef = new WeakReference<>(imageView);
+
+        AppExecutors.io().execute(() -> {
+            Bitmap bitmap = decodeFromAssets(assets, assetPath, maxWidthPx, maxHeightPx);
+            MAIN_HANDLER.post(() -> {
+                ImageView target = imageViewRef.get();
+                if (target == null) {
+                    return;
+                }
+                if (!assetPath.equals(target.getTag())) {
+                    return;
+                }
+                if (bitmap != null) {
+                    target.setImageBitmap(bitmap);
+                } else {
+                    target.setImageResource(placeholderResId);
+                }
+            });
+        });
+    }
+
+    @Nullable
+    private static String sanitizeImageName(@Nullable String imageName) {
+        if (imageName == null) {
+            return null;
+        }
+        String trimmed = imageName.trim();
+        if (trimmed.isEmpty()
+                || trimmed.contains("/")
+                || trimmed.contains("\\")
+                || trimmed.contains("..")) {
+            return null;
+        }
+        return trimmed;
+    }
+
+    @Nullable
+    private static Bitmap decodeFromAssets(
+            @NonNull AssetManager assets,
+            @NonNull String assetPath,
+            int maxWidthPx,
+            int maxHeightPx) {
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+
+        try (InputStream stream = assets.open(assetPath)) {
+            BitmapFactory.decodeStream(stream, null, bounds);
+        } catch (IOException e) {
+            Log.w(TAG, "Không tìm thấy ảnh asset: " + assetPath);
+            return null;
+        }
+
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+            return null;
+        }
+
+        BitmapFactory.Options options = new BitmapFactory.Options();
+        options.inSampleSize = calculateInSampleSize(
+                bounds.outWidth, bounds.outHeight, maxWidthPx, maxHeightPx);
+
+        try (InputStream stream = assets.open(assetPath)) {
+            return BitmapFactory.decodeStream(stream, null, options);
+        } catch (IOException | OutOfMemoryError e) {
+            Log.w(TAG, "Không giải mã được ảnh asset: " + assetPath, e);
+            return null;
+        }
+    }
+
+    private static int calculateInSampleSize(
+            int width, int height, int reqWidth, int reqHeight) {
+        int inSampleSize = 1;
+        if (reqWidth <= 0 || reqHeight <= 0) {
+            return inSampleSize;
+        }
+        if (height > reqHeight || width > reqWidth) {
+            int halfHeight = height / 2;
+            int halfWidth = width / 2;
+            while ((halfHeight / inSampleSize) >= reqHeight
+                    && (halfWidth / inSampleSize) >= reqWidth) {
+                inSampleSize *= 2;
+            }
+        }
+        return inSampleSize;
+    }
+}

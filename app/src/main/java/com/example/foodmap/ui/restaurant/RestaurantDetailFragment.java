@@ -15,21 +15,33 @@ import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.core.view.MenuItemCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.foodmap.R;
+import com.example.foodmap.data.local.entity.Restaurant;
+import com.example.foodmap.data.repository.RestaurantDetail;
 import com.example.foodmap.databinding.FragmentRestaurantDetailBinding;
+import com.example.foodmap.util.Resource;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
+import java.util.List;
+
+/**
+ * Màn hình Chi tiết quán (S2-05: US-007, US-009) và nút Yêu thích (S2-06).
+ */
 public class RestaurantDetailFragment extends Fragment {
+
     private static final String ARG_RESTAURANT_ID = "arg_restaurant_id";
+    private static final long INVALID_RESTAURANT_ID = -1L;
 
     private FragmentRestaurantDetailBinding binding;
     private RestaurantDetailViewModel viewModel;
+    private MenuAdapter menuAdapter;
     @Nullable
     private MenuItem favoriteMenuItem;
-    private long restaurantId = -1L;
+    private long restaurantId = INVALID_RESTAURANT_ID;
     private boolean isCurrentlyFavorite = false;
 
     public static RestaurantDetailFragment newInstance(long restaurantId) {
@@ -53,25 +65,129 @@ public class RestaurantDetailFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         Bundle args = getArguments();
-        restaurantId = args != null ? args.getLong(ARG_RESTAURANT_ID, -1L) : -1L;
+        restaurantId = args != null
+                ? args.getLong(ARG_RESTAURANT_ID, INVALID_RESTAURANT_ID)
+                : INVALID_RESTAURANT_ID;
+
+        viewModel = new ViewModelProvider(this).get(RestaurantDetailViewModel.class);
 
         binding.toolbar.setNavigationOnClickListener(v ->
                 requireActivity().getOnBackPressedDispatcher().onBackPressed());
 
         setupFavoriteMenu();
 
-        if (restaurantId <= 0L) {
-            if (favoriteMenuItem != null) {
-                favoriteMenuItem.setVisible(false);
+        menuAdapter = new MenuAdapter();
+        binding.rvMenu.setLayoutManager(new LinearLayoutManager(requireContext()));
+        binding.rvMenu.setAdapter(menuAdapter);
+
+        binding.btnRetry.setOnClickListener(v -> viewModel.retry());
+
+        observeViewModel();
+        viewModel.loadRestaurant(restaurantId);
+
+        if (restaurantId > 0L) {
+            viewModel.isFavorite(restaurantId).observe(getViewLifecycleOwner(), isFav -> {
+                isCurrentlyFavorite = Boolean.TRUE.equals(isFav);
+                updateFavoriteIcon(isCurrentlyFavorite);
+            });
+        }
+    }
+
+    private void observeViewModel() {
+        viewModel.getDetailState().observe(getViewLifecycleOwner(), resource -> {
+            if (binding == null || resource == null) {
+                return;
             }
-            return;
+            switch (resource.getStatus()) {
+                case LOADING:
+                    showLoading();
+                    break;
+                case ERROR:
+                    showError(resource.getMessageRes());
+                    break;
+                case SUCCESS:
+                    RestaurantDetail detail = resource.getData();
+                    if (detail == null) {
+                        showError(R.string.error_restaurant_not_found);
+                    } else {
+                        showDetail(detail);
+                    }
+                    break;
+            }
+        });
+    }
+
+    private void showLoading() {
+        binding.layoutLoading.setVisibility(View.VISIBLE);
+        binding.layoutError.setVisibility(View.GONE);
+        binding.scrollContent.setVisibility(View.GONE);
+        if (favoriteMenuItem != null) {
+            favoriteMenuItem.setVisible(false);
+        }
+    }
+
+    private void showError(int messageRes) {
+        binding.layoutLoading.setVisibility(View.GONE);
+        binding.scrollContent.setVisibility(View.GONE);
+        binding.layoutError.setVisibility(View.VISIBLE);
+        if (favoriteMenuItem != null) {
+            favoriteMenuItem.setVisible(false);
+        }
+        binding.tvErrorMessage.setText(
+                messageRes != Resource.NO_MESSAGE
+                        ? messageRes
+                        : R.string.error_load_restaurant_detail);
+    }
+
+    private void showDetail(@NonNull RestaurantDetail detail) {
+        binding.layoutLoading.setVisibility(View.GONE);
+        binding.layoutError.setVisibility(View.GONE);
+        binding.scrollContent.setVisibility(View.VISIBLE);
+
+        Restaurant r = detail.getRestaurant();
+        binding.toolbar.setTitle(r.getName());
+        if (favoriteMenuItem != null && restaurantId > 0L) {
+            favoriteMenuItem.setVisible(true);
+            updateFavoriteIcon(isCurrentlyFavorite);
         }
 
-        viewModel = new ViewModelProvider(this).get(RestaurantDetailViewModel.class);
-        viewModel.isFavorite(restaurantId).observe(getViewLifecycleOwner(), isFav -> {
-            isCurrentlyFavorite = Boolean.TRUE.equals(isFav);
-            updateFavoriteIcon(isCurrentlyFavorite);
-        });
+        binding.tvRestaurantName.setText(r.getName());
+        binding.tvRating.setText(getString(
+                R.string.detail_rating_format,
+                RestaurantFormatters.formatRating(r.getRating())));
+        binding.tvPriceRange.setText(
+                RestaurantFormatters.formatPriceRange(r.getPriceMin(), r.getPriceMax()));
+        binding.tvAddress.setText(r.getAddress());
+        binding.tvOpeningHours.setText(formatOpeningHours(r.getOpenMinutes(), r.getCloseMinutes()));
+
+        AssetImageLoader.load(
+                binding.imgRestaurant,
+                r.getImageName(),
+                R.drawable.bg_restaurant_placeholder);
+
+        List<RestaurantDetail.MenuItem> menu = detail.getMenu();
+        if (menu.isEmpty()) {
+            binding.tvEmptyMenu.setVisibility(View.VISIBLE);
+            binding.rvMenu.setVisibility(View.GONE);
+            menuAdapter.submitList(null);
+        } else {
+            binding.tvEmptyMenu.setVisibility(View.GONE);
+            binding.rvMenu.setVisibility(View.VISIBLE);
+            menuAdapter.submitList(menu);
+        }
+    }
+
+    @NonNull
+    private String formatOpeningHours(int openMinutes, int closeMinutes) {
+        String openText = RestaurantFormatters.formatMinutesOfDay(openMinutes);
+        String closeText = RestaurantFormatters.formatMinutesOfDay(closeMinutes);
+        if (openText == null || closeText == null) {
+            return getString(R.string.detail_hours_unavailable);
+        }
+        if (RestaurantFormatters.isOvernight(openMinutes, closeMinutes)) {
+            return getString(R.string.detail_hours_overnight, openText, closeText);
+        }
+        return getString(R.string.detail_hours_range, openText, closeText);
     }
 
     private void setupFavoriteMenu() {
@@ -87,6 +203,9 @@ public class RestaurantDetailFragment extends Fragment {
             return false;
         });
 
+        if (favoriteMenuItem != null) {
+            favoriteMenuItem.setVisible(false);
+        }
         updateFavoriteIcon(false);
     }
 
@@ -139,8 +258,11 @@ public class RestaurantDetailFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-        super.onDestroyView();
+        if (binding != null) {
+            binding.rvMenu.setAdapter(null);
+            binding = null;
+        }
         favoriteMenuItem = null;
-        binding = null;
+        super.onDestroyView();
     }
 }

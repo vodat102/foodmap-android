@@ -100,6 +100,46 @@
     <string name="home_error_generic">Không thể tải danh sách quán. Vui lòng thử lại.</string>
     <string name="home_btn_retry">Thử lại</string>
 
+    <!-- S2-05: Chi tiết quán -->
+    <string name="detail_menu_title">Thực đơn</string>
+    <string name="detail_empty_menu">Quán chưa có thực đơn.</string>
+    <string name="detail_hours_label">Giờ mở cửa</string>
+    <string name="detail_hours_range">%1$s – %2$s</string>
+    <string name="detail_hours_overnight">%1$s – %2$s (qua đêm)</string>
+    <string name="detail_hours_unavailable">Chưa cập nhật</string>
+    <string name="detail_address_label">Địa chỉ</string>
+    <string name="detail_rating_format">%1$s ★</string>
+    <string name="detail_btn_directions">Chỉ đường</string>
+    <string name="detail_btn_retry">Thử lại</string>
+    <string name="detail_cd_restaurant_image">Ảnh quán ăn</string>
+
+    <!-- S2-04: Bộ lọc 3 tiêu chí -->
+    <string name="filter_btn_label">Lọc</string>
+    <string name="filter_btn_label_count">Lọc (%1$d)</string>
+    <string name="filter_btn_clear">Xóa lọc</string>
+    <string name="filter_btn_apply">Áp dụng</string>
+    <string name="filter_summary_count">Đang áp dụng %1$d tiêu chí lọc</string>
+    <string name="filter_sheet_title">Bộ lọc tìm kiếm</string>
+    <string name="filter_section_price">Khoảng giá (VND)</string>
+    <string name="filter_hint_min_price">Giá tối thiểu</string>
+    <string name="filter_hint_max_price">Giá tối đa</string>
+    <string name="filter_error_invalid_number">Vui lòng nhập số nguyên hợp lệ.</string>
+    <string name="filter_error_negative_price">Giá tiền không được âm.</string>
+    <string name="filter_error_min_greater_than_max">Giá tối thiểu phải nhỏ hơn hoặc bằng giá tối đa.</string>
+    <string name="filter_section_rating">Đánh giá tối thiểu</string>
+    <string name="filter_rating_all">Tất cả</string>
+    <string name="filter_rating_3_5">≥ 3.5★</string>
+    <string name="filter_rating_4_0">≥ 4.0★</string>
+    <string name="filter_rating_4_5">≥ 4.5★</string>
+    <string name="filter_section_distance">Khoảng cách tối đa</string>
+    <string name="filter_distance_no_gps">Chưa có vị trí GPS nên tạm tắt lọc theo khoảng cách.</string>
+    <string name="filter_distance_unlimited">Không giới hạn</string>
+    <string name="filter_distance_1km">≤ 1 km</string>
+    <string name="filter_distance_3km">≤ 3 km</string>
+    <string name="filter_distance_5km">≤ 5 km</string>
+    <string name="filter_empty_subtitle">Thử nới lỏng bộ lọc hoặc đổi từ khóa khác nhé.</string>
+    <string name="search_distance_km">%.1f km</string>
+
     <!-- S2-06: Yêu thích -->
     <string name="favorite_add">Lưu vào Yêu thích</string>
     <string name="favorite_remove">Bỏ khỏi Yêu thích</string>
@@ -107,7 +147,6 @@
     <string name="favorite_removed_msg">Đã xóa khỏi danh sách Yêu thích</string>
     <string name="favorite_empty_title">Chưa có quán yêu thích</string>
     <string name="favorite_empty_subtitle">Nhấn biểu tượng trái tim ở trang Chi tiết quán để lưu lại những quán bạn thích.</string>
-
     <string name="favorite_remove_dialog_title">Bỏ lưu quán yêu thích?</string>
     <string name="favorite_remove_dialog_message">Quán này sẽ bị xóa khỏi danh sách Yêu thích của bạn.</string>
     <string name="favorite_remove_confirm">Bỏ lưu</string>

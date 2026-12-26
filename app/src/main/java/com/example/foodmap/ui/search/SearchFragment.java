@@ -1,5 +1,6 @@
 package com.example.foodmap.ui.search;
 
+import android.location.Location;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -20,6 +21,7 @@ import com.example.foodmap.MainActivity;
 import com.example.foodmap.R;
 import com.example.foodmap.databinding.FragmentSearchBinding;
 import com.example.foodmap.ui.restaurant.RestaurantDetailFragment;
+import com.example.foodmap.util.LocationHelper;
 
 public class SearchFragment extends Fragment {
 
@@ -28,6 +30,8 @@ public class SearchFragment extends Fragment {
     private FragmentSearchBinding binding;
     private SearchViewModel viewModel;
     private SearchResultAdapter adapter;
+    @Nullable
+    private LocationHelper locationHelper;
     private final Handler searchHandler = new Handler(Looper.getMainLooper());
     @Nullable
     private Runnable pendingSearch;
@@ -46,6 +50,7 @@ public class SearchFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         viewModel = new ViewModelProvider(this).get(SearchViewModel.class);
+        locationHelper = new LocationHelper(requireContext());
 
         binding.toolbar.setNavigationOnClickListener(
                 v -> getParentFragmentManager().popBackStack());
@@ -53,7 +58,6 @@ public class SearchFragment extends Fragment {
         adapter = new SearchResultAdapter(restaurantId -> {
             RestaurantDetailFragment detail = RestaurantDetailFragment.newInstance(restaurantId);
             if (getActivity() instanceof MainActivity) {
-                // Kiểm tra lại tên hàm mở màn hình phụ trong MainActivity của bạn (từ S1-10)
                 ((MainActivity) getActivity()).openSubScreen(detail);
             }
         });
@@ -62,9 +66,49 @@ public class SearchFragment extends Fragment {
         binding.rvResults.setAdapter(adapter);
 
         binding.btnRetry.setOnClickListener(v -> viewModel.retry());
+        binding.btnOpenFilter.setOnClickListener(v -> openFilterSheet());
+        binding.btnClearFilters.setOnClickListener(v -> viewModel.clearFilters());
 
         setupSearchInput();
         observeViewModel();
+        refreshLocation();
+    }
+
+    private void openFilterSheet() {
+        if (getChildFragmentManager().findFragmentByTag(FilterBottomSheetFragment.TAG) != null) {
+            return;
+        }
+        new FilterBottomSheetFragment().show(getChildFragmentManager(), FilterBottomSheetFragment.TAG);
+    }
+
+    private void refreshLocation() {
+        if (binding == null) {
+            return;
+        }
+        if (!LocationHelper.hasLocationPermission(requireContext())) {
+            viewModel.setLocation(null, null);
+            return;
+        }
+        if (locationHelper == null) {
+            locationHelper = new LocationHelper(requireContext());
+        }
+        locationHelper.getCurrentLocation(new LocationHelper.Callback() {
+            @Override
+            public void onSuccess(@NonNull Location location) {
+                if (!isAdded() || binding == null) {
+                    return;
+                }
+                viewModel.setLocation(location.getLatitude(), location.getLongitude());
+            }
+
+            @Override
+            public void onError(@NonNull LocationHelper.Error error) {
+                if (!isAdded() || binding == null) {
+                    return;
+                }
+                viewModel.setLocation(null, null);
+            }
+        });
     }
 
     private void setupSearchInput() {
@@ -110,6 +154,25 @@ public class SearchFragment extends Fragment {
     }
 
     private void observeViewModel() {
+        viewModel.getFilterCriteria().observe(getViewLifecycleOwner(), criteria -> {
+            if (binding == null || criteria == null) {
+                return;
+            }
+            int activeCount = criteria.getActiveCount();
+            if (activeCount > 0) {
+                binding.btnOpenFilter.setText(
+                        getString(R.string.filter_btn_label_count, activeCount));
+                binding.btnClearFilters.setVisibility(View.VISIBLE);
+                binding.tvActiveFilterSummary.setVisibility(View.VISIBLE);
+                binding.tvActiveFilterSummary.setText(
+                        getString(R.string.filter_summary_count, activeCount));
+            } else {
+                binding.btnOpenFilter.setText(R.string.filter_btn_label);
+                binding.btnClearFilters.setVisibility(View.GONE);
+                binding.tvActiveFilterSummary.setVisibility(View.GONE);
+            }
+        });
+
         viewModel.getUiState().observe(getViewLifecycleOwner(), state -> {
             if (binding == null || state == null) return;
 
@@ -132,6 +195,10 @@ public class SearchFragment extends Fragment {
                     break;
                 case EMPTY:
                     adapter.submitList(state.items);
+                    binding.tvEmptySubtitle.setText(
+                            viewModel.getCurrentFilter().isActive()
+                                    ? R.string.filter_empty_subtitle
+                                    : R.string.search_empty_subtitle);
                     binding.layoutEmpty.setVisibility(View.VISIBLE);
                     break;
                 case ERROR:
@@ -146,7 +213,14 @@ public class SearchFragment extends Fragment {
     @Override
     public void onDestroyView() {
         cancelPendingSearch();
-        binding = null;
+        if (locationHelper != null) {
+            locationHelper.cancel();
+            locationHelper = null;
+        }
+        if (binding != null) {
+            binding.rvResults.setAdapter(null);
+            binding = null;
+        }
         super.onDestroyView();
     }
 }
