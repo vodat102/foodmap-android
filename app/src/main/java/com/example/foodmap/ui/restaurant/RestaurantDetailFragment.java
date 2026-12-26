@@ -114,7 +114,7 @@ public class RestaurantDetailFragment extends Fragment {
         if (binding == null || favoriteMenuItem == null) {
             return;
         }
-        int iconRes = isFavorite ? R.drawable.ic_favorite : R.drawable.ic_favorite_border;
+        int iconRes = isFavorite ? R.drawable.ic_favorite_saved : R.drawable.ic_favorite_border;
         int titleRes = isFavorite ? R.string.favorite_remove : R.string.favorite_add;
         int tintColor = isFavorite
                 ? MaterialColors.getColor(binding.toolbar, androidx.appcompat.R.attr.colorError, Color.RED)

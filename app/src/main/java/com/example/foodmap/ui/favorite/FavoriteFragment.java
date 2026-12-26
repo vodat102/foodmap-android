@@ -15,6 +15,7 @@ import com.example.foodmap.R;
 import com.example.foodmap.data.local.entity.Restaurant;
 import com.example.foodmap.databinding.FragmentFavoriteBinding;
 import com.example.foodmap.ui.restaurant.RestaurantDetailFragment;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
 public class FavoriteFragment extends Fragment {
@@ -46,10 +47,17 @@ public class FavoriteFragment extends Fragment {
 
             @Override
             public void onRemoveClick(@NonNull Restaurant restaurant) {
-                viewModel.removeFavorite(restaurant.getId());
-                if (binding != null) {
-                    Snackbar.make(binding.getRoot(), R.string.favorite_removed_msg, Snackbar.LENGTH_SHORT).show();
-                }
+                new MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(R.string.favorite_remove_dialog_title)
+                        .setMessage(R.string.favorite_remove_dialog_message)
+                        .setNegativeButton(R.string.favorite_cancel, null)
+                        .setPositiveButton(R.string.favorite_remove_confirm, (dialog, which) -> {
+                            viewModel.removeFavorite(restaurant.getId());
+                            if (binding != null) {
+                                Snackbar.make(binding.getRoot(), R.string.favorite_removed_msg, Snackbar.LENGTH_SHORT).show();
+                            }
+                        })
+                        .show();
             }
         });
         binding.rvFavorites.setAdapter(adapter);

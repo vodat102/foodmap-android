@@ -21,10 +21,6 @@ public class FavoriteRepository {
         this.favoriteDao = db.favoriteDao();
     }
 
-    public LiveData<List<Favorite>> getAllFavorites() {
-        return favoriteDao.getAllFavorites();
-    }
-
     // Dùng nếu FavoriteDao đã có query JOIN bảng restaurants ORDER BY savedAt DESC
     public LiveData<List<Restaurant>> getFavoriteRestaurants() {
         return favoriteDao.getFavoriteRestaurants();
@@ -43,17 +39,6 @@ public class FavoriteRepository {
     }
 
     public void removeFavorite(long restaurantId) {
-        AppExecutors.io().execute(() -> {
-            Favorite favorite = new Favorite(restaurantId, 0L);
-            favoriteDao.deleteFavorite(favorite);
-        });
-    }
-
-    public void toggleFavorite(long restaurantId, boolean currentlyFavorite) {
-        if (currentlyFavorite) {
-            removeFavorite(restaurantId);
-        } else {
-            addFavorite(restaurantId);
-        }
+        AppExecutors.io().execute(() -> favoriteDao.deleteByRestaurantId(restaurantId));
     }
 }
