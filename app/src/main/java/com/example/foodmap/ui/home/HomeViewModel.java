@@ -1,6 +1,8 @@
 package com.example.foodmap.ui.home;
 
 import android.app.Application;
+import android.content.Context;
+import android.content.SharedPreferences;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -28,8 +30,12 @@ public class HomeViewModel extends AndroidViewModel {
         ERROR
     }
 
+    private static final String PREFS_NAME = "foodmap_home_prefs";
+    private static final String KEY_LOCATION_PERMISSION_BLOCKED = "location_permission_blocked";
+
     private final FoodRepository foodRepository;
     private final RestaurantRepository restaurantRepository;
+    private final SharedPreferences prefs;
 
     private final LiveData<Resource<List<String>>> categoriesLiveData;
     private final MediatorLiveData<Resource<List<RestaurantWithDistance>>> restaurantsLiveData =
@@ -49,12 +55,16 @@ public class HomeViewModel extends AndroidViewModel {
     private boolean rationaleBeforeLocationRequest = false;
     private boolean locationPermissionBlocked = false;
     private boolean hasLoadedRestaurants = false;
+    private boolean shouldScrollToTop = false;
 
     public HomeViewModel(@NonNull Application application) {
         super(application);
         this.foodRepository = new FoodRepository(application);
         this.restaurantRepository = new RestaurantRepository(application);
         this.categoriesLiveData = foodRepository.getAllCategories();
+        this.prefs = application.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        this.locationPermissionBlocked =
+                prefs.getBoolean(KEY_LOCATION_PERMISSION_BLOCKED, false);
     }
 
     public LiveData<Resource<List<String>>> getCategories() {
@@ -94,7 +104,23 @@ public class HomeViewModel extends AndroidViewModel {
     }
 
     public void setLocationPermissionBlocked(boolean blocked) {
+        if (locationPermissionBlocked == blocked) {
+            return;
+        }
         locationPermissionBlocked = blocked;
+        prefs.edit().putBoolean(KEY_LOCATION_PERMISSION_BLOCKED, blocked).apply();
+    }
+
+    public void setLocationState(@NonNull LocationState newState) {
+        if (locationStateLiveData.getValue() != newState) {
+            locationStateLiveData.setValue(newState);
+        }
+    }
+
+    public boolean consumeShouldScrollToTop() {
+        boolean scroll = shouldScrollToTop;
+        shouldScrollToTop = false;
+        return scroll;
     }
 
     public void selectCategory(@Nullable String category) {
@@ -103,6 +129,7 @@ public class HomeViewModel extends AndroidViewModel {
             return;
         }
         selectedCategoryLiveData.setValue(category);
+        shouldScrollToTop = true;
         reloadRestaurants();
     }
 
@@ -111,15 +138,19 @@ public class HomeViewModel extends AndroidViewModel {
             @Nullable Double lng,
             @NonNull LocationState newState,
             boolean forceReload) {
+        boolean hadCoords = currentLat != null && currentLng != null;
+        boolean hasCoords = lat != null && lng != null;
         boolean sameCoords = Objects.equals(currentLat, lat) && Objects.equals(currentLng, lng);
-        boolean sameState = locationStateLiveData.getValue() == newState;
 
         currentLat = lat;
         currentLng = lng;
         locationStateLiveData.setValue(newState);
 
-        if (!forceReload && hasLoadedRestaurants && sameCoords && sameState) {
+        if (!forceReload && hasLoadedRestaurants && sameCoords) {
             return;
+        }
+        if (hadCoords != hasCoords) {
+            shouldScrollToTop = true;
         }
         reloadRestaurants();
     }
