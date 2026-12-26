@@ -50,6 +50,10 @@
     <string name="error_load_restaurant_detail">Không thể tải thông tin chi tiết quán.</string>
     <string name="error_restaurant_not_found">Không tìm thấy quán ăn này.</string>
     <string name="error_invalid_price_range">Khoảng giá không hợp lệ (giá tối thiểu lớn hơn giá tối đa).</string>
+    <string name="error_save_check_in">Không lưu được check-in. Vui lòng thử lại.</string>
+    <string name="error_update_check_in">Không sửa được check-in. Vui lòng thử lại.</string>
+    <string name="error_delete_check_in">Không xóa được check-in. Vui lòng thử lại.</string>
+    <string name="error_check_in_not_found">Check-in này không còn tồn tại.</string>
 
     <!-- S2-03: Tìm kiếm theo tên món -->
     <string name="search_hint">Nhập tên món ăn (vd: bún bò, cơm tấm)</string>
