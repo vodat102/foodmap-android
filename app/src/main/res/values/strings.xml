@@ -40,7 +40,6 @@
     <string name = "msg_capture_location_disabled">Ảnh này không có vị trí vì Vị trí trên máy đang tắt. Muốn gắn vị trí, hãy bật rồi chụp lại.</string>
     <string name = "msg_capture_location_unavailable">Không lấy được vị trí nên ảnh này không có tọa độ. Bạn có thể chụp lại để thử lần nữa.</string>
 
-    <string name = "btn_go_detail">Xem Chi tiết quán (mẫu)</string>
     <string name = "btn_finish_checkin">Lưu Check-in &amp; sang Nhật ký</string>
     <string name = "cd_navigate_back">Quay lại</string>
 
@@ -100,5 +99,18 @@
     <string name="home_empty_subtitle">Thử chọn danh mục khác hoặc nhấn Tất cả.</string>
     <string name="home_error_generic">Không thể tải danh sách quán. Vui lòng thử lại.</string>
     <string name="home_btn_retry">Thử lại</string>
+
+    <!-- S2-06: Yêu thích -->
+    <string name="favorite_add">Lưu vào Yêu thích</string>
+    <string name="favorite_remove">Bỏ khỏi Yêu thích</string>
+    <string name="favorite_added_msg">Đã thêm vào danh sách Yêu thích</string>
+    <string name="favorite_removed_msg">Đã xóa khỏi danh sách Yêu thích</string>
+    <string name="favorite_empty_title">Chưa có quán yêu thích</string>
+    <string name="favorite_empty_subtitle">Nhấn biểu tượng trái tim ở trang Chi tiết quán để lưu lại những quán bạn thích.</string>
+
+    <string name="favorite_remove_dialog_title">Bỏ lưu quán yêu thích?</string>
+    <string name="favorite_remove_dialog_message">Quán này sẽ bị xóa khỏi danh sách Yêu thích của bạn.</string>
+    <string name="favorite_remove_confirm">Bỏ lưu</string>
+    <string name="favorite_cancel">Hủy</string>
 
 </resources>
