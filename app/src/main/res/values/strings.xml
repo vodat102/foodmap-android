@@ -73,6 +73,7 @@
     <string name="diary_empty_title">Chưa có check-in nào</string>
     <string name="diary_empty_subtitle">Chụp món ăn từ Trang chủ để bắt đầu lưu nhật ký ăn uống của bạn.</string>
     <string name="diary_cd_check_in_photo">Ảnh món ăn đã check-in</string>
+    <string name="diary_no_restaurant">Không gắn quán</string>
 
     <!-- S2-02 & S3-09: Trang chủ -->
     <string name="home_search_hint">Tìm theo tên món ăn…</string>
