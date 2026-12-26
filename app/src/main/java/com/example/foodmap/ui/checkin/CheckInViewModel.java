@@ -2,6 +2,7 @@ package com.example.foodmap.ui.checkin;
 
 import android.app.Application;
 import android.graphics.Bitmap;
+import android.location.Location;
 import android.util.Log;
 
 import androidx.annotation.MainThread;
@@ -14,6 +15,7 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.example.foodmap.R;
 import com.example.foodmap.util.AppExecutors;
+import com.example.foodmap.util.LocationHelper;
 import com.example.foodmap.util.PhotoLoader;
 import com.example.foodmap.util.PhotoStorage;
 
@@ -24,6 +26,9 @@ import java.io.File;
  *
  * <p>ViewModel không giữ camera hay View. Fragment điều khiển CameraX rồi báo kết quả về đây.
  * Ảnh chưa lưu bị xóa khi chụp lại hoặc khi rời màn hình.
+ *
+ * <p>Giờ chụp và vị trí được app tự ghi lúc bấm chụp ({@link CaptureInfo}); không có hàm nào cho
+ * giao diện sửa hai thông tin này.
  */
 public class CheckInViewModel extends AndroidViewModel {
     private static final String TAG = "CheckInViewModel";
@@ -32,8 +37,10 @@ public class CheckInViewModel extends AndroidViewModel {
     public enum CaptureStatus { PREVIEW, CAPTURING, REVIEW }
 
     private final PhotoStorage photoStorage;
+    private final LocationHelper locationHelper;
     private final MutableLiveData<CaptureStatus> status = new MutableLiveData<>(CaptureStatus.PREVIEW);
     private final MutableLiveData<Bitmap> photo = new MutableLiveData<>();
+    private final MutableLiveData<CaptureInfo> captureInfo = new MutableLiveData<>();
     private final MutableLiveData<Integer> errorMessage = new MutableLiveData<>();
 
     /** Ảnh đang xem lại; null khi chưa chụp. */
@@ -44,6 +51,7 @@ public class CheckInViewModel extends AndroidViewModel {
     public CheckInViewModel(@NonNull Application application) {
         super(application);
         photoStorage = new PhotoStorage(application);
+        locationHelper = new LocationHelper(application);
         AppExecutors.io().execute(() -> {
             if (!photoStorage.prepareDirectory()) {
                 Log.w(TAG, "Không tạo được thư mục ảnh check-in");
@@ -62,6 +70,12 @@ public class CheckInViewModel extends AndroidViewModel {
         return photo;
     }
 
+    /** Giờ chụp và vị trí của ảnh hiện tại; null khi chưa chụp. */
+    @NonNull
+    public LiveData<CaptureInfo> getCaptureInfo() {
+        return captureInfo;
+    }
+
     /** Lỗi cần báo một lần; hiện xong thì gọi {@link #onErrorShown()}. */
     @NonNull
     public LiveData<Integer> getErrorMessage() {
@@ -73,7 +87,7 @@ public class CheckInViewModel extends AndroidViewModel {
     }
 
     /**
-     * Bắt đầu một lần chụp.
+     * Bắt đầu một lần chụp: ghi giờ chụp ngay và xin vị trí song song với việc chụp ảnh.
      *
      * @return file để CameraX ghi ảnh, hoặc {@code null} nếu đang chụp dở hoặc đang xem lại ảnh
      */
@@ -83,8 +97,34 @@ public class CheckInViewModel extends AndroidViewModel {
         if (status.getValue() != CaptureStatus.PREVIEW) {
             return null;
         }
+        long capturedAt = System.currentTimeMillis();
         status.setValue(CaptureStatus.CAPTURING);
+        requestLocation(capturedAt);
         return photoStorage.newPhotoFile();
+    }
+
+    private void requestLocation(long capturedAt) {
+        CaptureInfo info = CaptureInfo.locating(capturedAt);
+        // Đặt trước khi gọi: thiếu quyền hoặc tắt vị trí thì onError chạy ngay trong lời gọi này.
+        captureInfo.setValue(info);
+        locationHelper.getCurrentLocation(new LocationHelper.Callback() {
+            @Override
+            public void onSuccess(@NonNull Location location) {
+                captureInfo.setValue(info.withLocation(location.getLatitude(), location.getLongitude(),
+                        location.hasAccuracy() ? location.getAccuracy() : null));
+            }
+
+            @Override
+            public void onError(@NonNull LocationHelper.Error error) {
+                captureInfo.setValue(info.withoutLocation(error));
+            }
+        });
+    }
+
+    /** Hủy yêu cầu vị trí đang chạy, để kết quả của ảnh cũ không gắn nhầm vào ảnh sau. */
+    private void discardCaptureInfo() {
+        locationHelper.cancel();
+        captureInfo.setValue(null);
     }
 
     @MainThread
@@ -109,6 +149,7 @@ public class CheckInViewModel extends AndroidViewModel {
     public void onCaptureFailed(@NonNull File file) {
         deleteInBackground(file);
         if (!cleared) {
+            discardCaptureInfo();
             status.setValue(CaptureStatus.PREVIEW);
             showError(R.string.msg_capture_failed);
         }
@@ -120,6 +161,7 @@ public class CheckInViewModel extends AndroidViewModel {
             return;
         }
         discardPhoto();
+        discardCaptureInfo();
         status.setValue(CaptureStatus.PREVIEW);
     }
 
@@ -131,6 +173,7 @@ public class CheckInViewModel extends AndroidViewModel {
     protected void onCleared() {
         cleared = true;
         discardPhoto();
+        locationHelper.cancel();
     }
 
     private void discardPhoto() {
