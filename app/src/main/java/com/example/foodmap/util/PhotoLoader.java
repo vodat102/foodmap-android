@@ -25,7 +25,7 @@ public final class PhotoLoader {
 
     /**
      * @param maxSide cạnh dài mong muốn (px); ảnh trả về có thể lớn hơn, nhưng chưa tới 2 lần
-     * @return {@code null} nếu file không có hoặc không phải ảnh
+     * @return {@code null} nếu file không có, không phải ảnh hoặc máy không đủ bộ nhớ
      */
     @WorkerThread
     @Nullable
@@ -40,8 +40,13 @@ public final class PhotoLoader {
 
         options.inSampleSize = calculateInSampleSize(options.outWidth, options.outHeight, maxSide);
         options.inJustDecodeBounds = false;
-        Bitmap bitmap = BitmapFactory.decodeFile(path, options);
-        return bitmap == null ? null : rotate(bitmap, readRotationDegrees(path));
+        try {
+            Bitmap bitmap = BitmapFactory.decodeFile(path, options);
+            return bitmap == null ? null : rotate(bitmap, readRotationDegrees(path));
+        } catch (OutOfMemoryError e) {
+            Log.e(TAG, "Không đủ bộ nhớ để đọc ảnh", e);
+            return null;
+        }
     }
 
     /** Lũy thừa 2 lớn nhất mà cạnh dài sau khi chia vẫn không nhỏ hơn {@code maxSide}. */
@@ -88,6 +93,12 @@ public final class PhotoLoader {
         }
         Matrix matrix = new Matrix();
         matrix.postRotate(degrees);
-        return Bitmap.createBitmap(bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(), matrix, true);
+        Bitmap rotated = Bitmap.createBitmap(bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(),
+                matrix, true);
+        if (rotated != bitmap) {
+            // Ảnh chưa xoay không dùng nữa, trả bộ nhớ ngay.
+            bitmap.recycle();
+        }
+        return rotated;
     }
 }
