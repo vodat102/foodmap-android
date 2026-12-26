@@ -169,10 +169,12 @@ public class SearchViewModel extends AndroidViewModel {
         }
 
         // Ca B: người dùng gõ toàn dấu câu (vd "---", "()") -> trả EMPTY,
-        // tuyệt đối không truyền null xuống Repository làm trả về toàn bộ quán
+        // tuyệt đối không truyền null xuống Repository làm trả về toàn bộ quán.
+        // Hủy khóa chống lặp để khi xóa/đổi từ khóa (vd quay lại "" lúc đang bật bộ lọc)
+        // không bị return sớm và kẹt ở EMPTY.
         if (!trimmed.isEmpty() && normalized.isEmpty()) {
             detachCurrentSource();
-            recordQueryKey(normalized, criteria);
+            hasLastQueryKey = false;
             uiState.setValue(new UiState(Status.EMPTY, Collections.emptyList(), 0));
             return;
         }
