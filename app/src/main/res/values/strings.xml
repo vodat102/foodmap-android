@@ -32,6 +32,13 @@
     <string name = "btn_pick_restaurant">Chọn quán</string>
     <string name = "hint_check_in_caption">Cảm nhận của bạn</string>
     <string name = "label_check_in_rating">Số sao</string>
+    <string name = "msg_captured_at">Chụp lúc %1$s</string>
+    <string name = "msg_capture_location_loading">Đang lấy vị trí…</string>
+    <string name = "msg_capture_location_attached">Đã gắn vị trí</string>
+    <string name = "msg_capture_location_accuracy">Đã gắn vị trí (sai số khoảng %1$d m)</string>
+    <string name = "msg_capture_location_no_permission">Ảnh này không có vị trí vì app chưa có quyền Vị trí. Muốn gắn vị trí, hãy cấp quyền rồi chụp lại.</string>
+    <string name = "msg_capture_location_disabled">Ảnh này không có vị trí vì Vị trí trên máy đang tắt. Muốn gắn vị trí, hãy bật rồi chụp lại.</string>
+    <string name = "msg_capture_location_unavailable">Không lấy được vị trí nên ảnh này không có tọa độ. Bạn có thể chụp lại để thử lần nữa.</string>
 
     <string name = "btn_go_detail">Xem Chi tiết quán (mẫu)</string>
     <string name = "btn_finish_checkin">Lưu Check-in &amp; sang Nhật ký</string>
