@@ -40,6 +40,9 @@ import com.example.foodmap.util.LocationHelper;
 import com.example.foodmap.util.PermissionStatus;
 
 import java.io.File;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 import java.util.concurrent.ExecutionException;
 
 /**
@@ -72,6 +75,7 @@ public class CheckInCameraFragment extends Fragment {
 
     /** Đủ nét trên điện thoại mà file vẫn nhẹ. */
     private static final Size PHOTO_SIZE = new Size(1920, 1440);
+    private static final String CAPTURED_AT_PATTERN = "HH:mm dd/MM/yyyy";
 
     private FragmentCheckInCameraBinding binding;
     private CheckInViewModel viewModel;
@@ -163,6 +167,7 @@ public class CheckInCameraFragment extends Fragment {
         viewModel.getStatus().observe(getViewLifecycleOwner(), status -> renderCapture());
         viewModel.getPhoto().observe(getViewLifecycleOwner(),
                 binding.checkInForm.ivPhoto::setImageBitmap);
+        viewModel.getCaptureInfo().observe(getViewLifecycleOwner(), this::renderCaptureInfo);
         viewModel.getErrorMessage().observe(getViewLifecycleOwner(), messageRes -> {
             if (messageRes != null) {
                 Toast.makeText(requireContext(), messageRes, Toast.LENGTH_LONG).show();
@@ -311,6 +316,38 @@ public class CheckInCameraFragment extends Fragment {
                 cameraReady && status == CheckInViewModel.CaptureStatus.PREVIEW);
     }
 
+    private void renderCaptureInfo(@Nullable CaptureInfo info) {
+        if (info == null) {
+            return;
+        }
+        String time = new SimpleDateFormat(CAPTURED_AT_PATTERN, Locale.getDefault())
+                .format(new Date(info.getCapturedAt()));
+        binding.checkInForm.tvCapturedAt.setText(getString(R.string.msg_captured_at, time));
+        binding.checkInForm.tvLocation.setText(getLocationText(info));
+    }
+
+    @NonNull
+    private String getLocationText(@NonNull CaptureInfo info) {
+        if (info.isLocating()) {
+            return getString(R.string.msg_capture_location_loading);
+        }
+        LocationHelper.Error error = info.getLocationError();
+        if (error == null) {
+            Float accuracy = info.getAccuracyMeters();
+            return accuracy == null
+                    ? getString(R.string.msg_capture_location_attached)
+                    : getString(R.string.msg_capture_location_accuracy, Math.round(accuracy));
+        }
+        switch (error) {
+            case PERMISSION_DENIED:
+                return getString(R.string.msg_capture_location_no_permission);
+            case LOCATION_DISABLED:
+                return getString(R.string.msg_capture_location_disabled);
+            default:
+                return getString(R.string.msg_capture_location_unavailable);
+        }
+    }
+
     private void startCamera() {
         if (cameraController != null) {
             return;
@@ -343,6 +380,8 @@ public class CheckInCameraFragment extends Fragment {
             renderCapture();
         } catch (ExecutionException e) {
             Log.e(TAG, "Không khởi tạo được camera", e);
+            // Bỏ controller lỗi để lần onResume() sau thử mở lại.
+            stopCamera();
             viewModel.showError(R.string.msg_camera_start_failed);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

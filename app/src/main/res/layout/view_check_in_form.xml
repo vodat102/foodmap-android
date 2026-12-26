@@ -17,6 +17,20 @@
             android:contentDescription="@string/cd_check_in_photo"
             android:scaleType="fitCenter" />
 
+        <TextView
+            android:id="@+id/tv_captured_at"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textAppearance="?attr/textAppearanceBodyMedium" />
+
+        <TextView
+            android:id="@+id/tv_location"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textAppearance="?attr/textAppearanceBodyMedium" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_retake_photo"
             style="?attr/materialButtonOutlinedStyle"
