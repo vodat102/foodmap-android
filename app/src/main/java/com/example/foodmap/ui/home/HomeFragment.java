@@ -98,11 +98,19 @@ public class HomeFragment extends Fragment {
             viewModel.reloadRestaurants();
         }
 
+        boolean permissionGranted = hasLocationPermission();
+        if (permissionGranted) {
+            viewModel.setLocationPermissionBlocked(false);
+        }
+
         LocationState currentState = viewModel.getLocationState().getValue();
         if (currentState == LocationState.LOADING) {
-            if (hasLocationPermission()) {
-                viewModel.setLocationPermissionBlocked(false);
+            if (permissionGranted) {
                 fetchCurrentLocation();
+            } else if (viewModel.isLocationPermissionBlocked()) {
+                viewModel.markLocationRequested();
+                viewModel.updateLocation(
+                        null, null, LocationState.PERMISSION_PERMANENTLY_DENIED, false);
             } else if (!viewModel.hasRequestedLocationOnce()) {
                 requestLocationPermission();
             }
@@ -124,7 +132,9 @@ public class HomeFragment extends Fragment {
                     || currentState == LocationState.GPS_OFF) {
                 fetchCurrentLocation();
             }
-        } else if (currentState == LocationState.AVAILABLE) {
+        } else if (currentState == LocationState.AVAILABLE
+                || currentState == LocationState.GPS_OFF
+                || currentState == LocationState.ERROR) {
             // Người dùng vừa thu hồi quyền trong Cài đặt
             LocationState nextState = resolveLocationStateFromPermission(
                     false, shouldShowLocationRationale());
@@ -287,6 +297,7 @@ public class HomeFragment extends Fragment {
             binding.layoutError.setVisibility(View.GONE);
             List<RestaurantWithDistance> data = resource.getData();
             if (data == null || data.isEmpty()) {
+                viewModel.consumeShouldScrollToTop();
                 binding.rvRestaurants.setVisibility(View.GONE);
                 binding.layoutEmpty.setVisibility(View.VISIBLE);
                 adapter.submitList(null);
@@ -294,7 +305,7 @@ public class HomeFragment extends Fragment {
                 binding.layoutEmpty.setVisibility(View.GONE);
                 binding.rvRestaurants.setVisibility(View.VISIBLE);
                 adapter.submitList(data, () -> {
-                    if (binding != null) {
+                    if (binding != null && viewModel.consumeShouldScrollToTop()) {
                         binding.rvRestaurants.scrollToPosition(0);
                     }
                 });
@@ -345,6 +356,7 @@ public class HomeFragment extends Fragment {
             locationHelper = new LocationHelper(requireContext());
         }
         viewModel.markLocationRequested();
+        viewModel.setLocationState(LocationState.LOADING);
         binding.btnLocationAction.setEnabled(false);
 
         // Chạy trên main thread (@MainThread); onError có thể gọi đồng bộ ngay lập tức
