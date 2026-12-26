@@ -7,6 +7,7 @@ import androidx.room.Insert;
 import androidx.room.Query;
 
 import com.example.foodmap.data.local.entity.CheckIn;
+import com.example.foodmap.data.repository.CheckInWithRestaurant;
 
 import java.util.List;
 
@@ -30,6 +31,15 @@ public interface CheckInDao {
     /** Nhật ký ăn uống: mới chụp nhất lên đầu. Tự cập nhật khi bảng thay đổi. */
     @Query("SELECT * FROM check_ins ORDER BY capturedAt DESC")
     LiveData<List<CheckIn>> getAll();
+
+    /**
+     * Như {@link #getAll()} nhưng kèm tên quán. Dùng LEFT JOIN để check-in không gắn quán vẫn có
+     * trong danh sách, khi đó {@code restaurantName} là null.
+     */
+    @Query("SELECT check_ins.*, restaurants.name AS restaurantName FROM check_ins "
+            + "LEFT JOIN restaurants ON restaurants.id = check_ins.restaurantId "
+            + "ORDER BY check_ins.capturedAt DESC")
+    LiveData<List<CheckInWithRestaurant>> getAllWithRestaurant();
 
     /** Lấy một check-in, ví dụ để biết {@code photoPath} trước khi xóa file ảnh. null nếu không có. */
     @Nullable
