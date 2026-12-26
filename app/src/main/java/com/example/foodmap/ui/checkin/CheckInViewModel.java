@@ -11,21 +11,25 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.example.foodmap.R;
+import com.example.foodmap.data.repository.CheckInRepository;
 import com.example.foodmap.util.AppExecutors;
 import com.example.foodmap.util.LocationHelper;
 import com.example.foodmap.util.PhotoLoader;
 import com.example.foodmap.util.PhotoStorage;
+import com.example.foodmap.util.Resource;
 
 import java.io.File;
 
 /**
- * Trạng thái màn Chụp Check-in, giữ qua xoay màn hình: xem trước → đang chụp → xem lại.
+ * Trạng thái màn Chụp Check-in, giữ qua xoay màn hình: xem trước → đang chụp → xem lại
+ * → đang lưu → đã lưu.
  *
  * <p>ViewModel không giữ camera hay View. Fragment điều khiển CameraX rồi báo kết quả về đây.
- * Ảnh chưa lưu bị xóa khi chụp lại hoặc khi rời màn hình.
+ * Ảnh chưa lưu bị xóa khi chụp lại hoặc khi rời màn hình; từ lúc bắt đầu lưu thì không xóa nữa.
  *
  * <p>Giờ chụp và vị trí được app tự ghi lúc bấm chụp ({@link CaptureInfo}); không có hàm nào cho
  * giao diện sửa hai thông tin này.
@@ -34,13 +38,17 @@ public class CheckInViewModel extends AndroidViewModel {
     private static final String TAG = "CheckInViewModel";
     private static final int REVIEW_PHOTO_MAX_SIDE = 1280;
 
-    public enum CaptureStatus { PREVIEW, CAPTURING, REVIEW }
+    public enum CaptureStatus { PREVIEW, CAPTURING, REVIEW, SAVING, SAVED }
 
     private final PhotoStorage photoStorage;
     private final LocationHelper locationHelper;
-    private final MutableLiveData<CaptureStatus> status = new MutableLiveData<>(CaptureStatus.PREVIEW);
+    private final CheckInRepository checkInRepository;
+    private final MediatorLiveData<CaptureStatus> status = new MediatorLiveData<>(CaptureStatus.PREVIEW);
     private final MutableLiveData<Bitmap> photo = new MutableLiveData<>();
     private final MutableLiveData<CaptureInfo> captureInfo = new MutableLiveData<>();
+    private final MediatorLiveData<Boolean> canSave = new MediatorLiveData<>(false);
+    private final MutableLiveData<Boolean> captionError = new MutableLiveData<>(false);
+    private final MutableLiveData<Boolean> ratingError = new MutableLiveData<>(false);
     private final MutableLiveData<Integer> errorMessage = new MutableLiveData<>();
 
     /** Ảnh đang xem lại; null khi chưa chụp. */
@@ -52,6 +60,10 @@ public class CheckInViewModel extends AndroidViewModel {
         super(application);
         photoStorage = new PhotoStorage(application);
         locationHelper = new LocationHelper(application);
+        checkInRepository = new CheckInRepository(application);
+        canSave.addSource(status, value -> canSave.setValue(isReadyToSave()));
+        canSave.addSource(photo, value -> canSave.setValue(isReadyToSave()));
+        canSave.addSource(captureInfo, value -> canSave.setValue(isReadyToSave()));
         AppExecutors.io().execute(() -> {
             if (!photoStorage.prepareDirectory()) {
                 Log.w(TAG, "Không tạo được thư mục ảnh check-in");
@@ -74,6 +86,24 @@ public class CheckInViewModel extends AndroidViewModel {
     @NonNull
     public LiveData<CaptureInfo> getCaptureInfo() {
         return captureInfo;
+    }
+
+    /** Nút Lưu bật khi đã đọc được ảnh và đã biết kết quả vị trí, kể cả không có vị trí. */
+    @NonNull
+    public LiveData<Boolean> getCanSave() {
+        return canSave;
+    }
+
+    /** {@code true} khi caption quá dài. */
+    @NonNull
+    public LiveData<Boolean> getCaptionError() {
+        return captionError;
+    }
+
+    /** {@code true} khi chưa chọn số sao. */
+    @NonNull
+    public LiveData<Boolean> getRatingError() {
+        return ratingError;
     }
 
     /** Lỗi cần báo một lần; hiện xong thì gọi {@link #onErrorShown()}. */
@@ -165,6 +195,62 @@ public class CheckInViewModel extends AndroidViewModel {
         status.setValue(CaptureStatus.PREVIEW);
     }
 
+    private boolean isReadyToSave() {
+        CaptureInfo info = captureInfo.getValue();
+        return status.getValue() == CaptureStatus.REVIEW && photoFile != null
+                && photo.getValue() != null && info != null && !info.isLocating();
+    }
+
+    /**
+     * Kiểm tra rồi lưu check-in. Nhập sai thì báo lỗi ở từng ô và không lưu. Gọi lại trong lúc đang
+     * lưu thì bỏ qua, nên bấm nhanh hai lần vẫn chỉ có một check-in.
+     */
+    @MainThread
+    public void save(@NonNull String caption, int rating) {
+        if (!isReadyToSave()) {
+            return;
+        }
+        boolean captionValid = CheckInValidator.isCaptionValid(caption);
+        boolean ratingValid = CheckInValidator.isRatingValid(rating);
+        captionError.setValue(!captionValid);
+        ratingError.setValue(!ratingValid);
+        if (!captionValid || !ratingValid) {
+            return;
+        }
+
+        CaptureInfo info = captureInfo.getValue();
+        status.setValue(CaptureStatus.SAVING);
+        // restaurantId là null cho tới khi có bước chọn quán (S3-02).
+        LiveData<Resource<Long>> saveResult = checkInRepository.addCheckIn(photoFile.getPath(),
+                info.getLatitude(), info.getLongitude(), info.getCapturedAt(), null, caption, rating);
+        // Nghe kết quả ở đây, không ở Fragment: xoay màn hình không làm lưu lại lần nữa.
+        status.addSource(saveResult, result -> {
+            if (result.getStatus() == Resource.Status.LOADING) {
+                return;
+            }
+            status.removeSource(saveResult);
+            if (result.getStatus() == Resource.Status.SUCCESS) {
+                status.setValue(CaptureStatus.SAVED);
+            } else {
+                status.setValue(CaptureStatus.REVIEW);
+                showError(result.getMessageRes());
+            }
+        });
+    }
+
+    /** Chỉ để tắt lỗi khi đã sửa đúng; lỗi mới chỉ hiện khi bấm Lưu. */
+    public void onCaptionChanged(@NonNull String caption) {
+        if (CheckInValidator.isCaptionValid(caption)) {
+            captionError.setValue(false);
+        }
+    }
+
+    public void onRatingChanged(int rating) {
+        if (CheckInValidator.isRatingValid(rating)) {
+            ratingError.setValue(false);
+        }
+    }
+
     public void showError(@StringRes int messageRes) {
         errorMessage.setValue(messageRes);
     }
@@ -172,7 +258,11 @@ public class CheckInViewModel extends AndroidViewModel {
     @Override
     protected void onCleared() {
         cleared = true;
-        discardPhoto();
+        CaptureStatus current = status.getValue();
+        if (current != CaptureStatus.SAVING && current != CaptureStatus.SAVED) {
+            // Đang lưu hoặc đã lưu thì ảnh thuộc về check-in trong Nhật ký, không được xóa.
+            discardPhoto();
+        }
         locationHelper.cancel();
     }
 

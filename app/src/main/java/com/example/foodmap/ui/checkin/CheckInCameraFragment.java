@@ -10,11 +10,14 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.util.Size;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -30,6 +33,9 @@ import androidx.camera.core.resolutionselector.ResolutionStrategy;
 import androidx.camera.view.CameraController;
 import androidx.camera.view.LifecycleCameraController;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -46,8 +52,8 @@ import java.util.Locale;
 import java.util.concurrent.ExecutionException;
 
 /**
- * Màn hình Chụp Check-in: xem trước, chụp, xem lại ảnh. Trạng thái nằm trong
- * {@link CheckInViewModel}; Fragment chỉ xin quyền, điều khiển CameraX và hiển thị.
+ * Màn hình Chụp Check-in: xem trước, chụp, xem lại ảnh, nhập caption và số sao rồi lưu. Trạng thái
+ * nằm trong {@link CheckInViewModel}; Fragment chỉ xin quyền, điều khiển CameraX và hiển thị.
  *
  * <p>Xin quyền Camera trước, có Camera rồi mới xin Vị trí.
  *
@@ -143,11 +149,6 @@ public class CheckInCameraFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         binding.toolbar.setNavigationOnClickListener(v ->
                 requireActivity().getOnBackPressedDispatcher().onBackPressed());
-        binding.checkInForm.btnFinishCheckin.setOnClickListener(v -> {
-            if (getActivity() instanceof MainActivity) {
-                ((MainActivity) getActivity()).navigateToRootTab(R.id.nav_diary);
-            }
-        });
 
         binding.cameraPermission.btnGrantCamera.setOnClickListener(v -> requestCameraPermission());
         binding.cameraPermission.btnCameraSettings.setOnClickListener(v -> {
@@ -164,7 +165,13 @@ public class CheckInCameraFragment extends Fragment {
 
         binding.btnTakePhoto.setOnClickListener(v -> takePhoto());
         binding.checkInForm.btnRetakePhoto.setOnClickListener(v -> viewModel.retake());
-        viewModel.getStatus().observe(getViewLifecycleOwner(), status -> renderCapture());
+        setupForm();
+        viewModel.getStatus().observe(getViewLifecycleOwner(), status -> {
+            renderCapture();
+            if (isResumed()) {
+                openDiaryIfSaved();
+            }
+        });
         viewModel.getPhoto().observe(getViewLifecycleOwner(),
                 binding.checkInForm.ivPhoto::setImageBitmap);
         viewModel.getCaptureInfo().observe(getViewLifecycleOwner(), this::renderCaptureInfo);
@@ -181,6 +188,78 @@ public class CheckInCameraFragment extends Fragment {
         super.onResume();
         // Người dùng có thể vừa đổi quyền trong Cài đặt rồi quay lại.
         refreshPermissionUi();
+        // Lưu xong trong lúc app ở nền hoặc đang xoay màn hình.
+        openDiaryIfSaved();
+    }
+
+    private void setupForm() {
+        binding.checkInForm.tilCaption.setCounterMaxLength(CheckInValidator.MAX_CAPTION_LENGTH);
+        binding.checkInForm.etCaption.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence text, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence text, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable text) {
+                viewModel.onCaptionChanged(text.toString());
+            }
+        });
+        binding.checkInForm.ratingBar.setOnRatingBarChangeListener((ratingBar, rating, fromUser) ->
+                viewModel.onRatingChanged(Math.round(rating)));
+        binding.checkInForm.btnFinishCheckin.setOnClickListener(v -> {
+            hideKeyboard();
+            Editable caption = binding.checkInForm.etCaption.getText();
+            viewModel.save(caption == null ? "" : caption.toString(),
+                    Math.round(binding.checkInForm.ratingBar.getRating()));
+        });
+
+        viewModel.getCanSave().observe(getViewLifecycleOwner(),
+                binding.checkInForm.btnFinishCheckin::setEnabled);
+        viewModel.getCaptionError().observe(getViewLifecycleOwner(), hasError ->
+                binding.checkInForm.tilCaption.setError(hasError
+                        ? getString(R.string.error_check_in_caption_too_long,
+                                CheckInValidator.MAX_CAPTION_LENGTH)
+                        : null));
+        viewModel.getRatingError().observe(getViewLifecycleOwner(), hasError ->
+                setVisible(binding.checkInForm.tvRatingError, hasError));
+        keepFormAboveKeyboard();
+    }
+
+    /**
+     * App vẽ tràn viền nên hệ thống không tự thu nhỏ màn hình khi bàn phím mở. Thu nhỏ form (dùng
+     * margin, không dùng padding) thì ScrollView tự cuộn tới ô đang nhập.
+     */
+    private void keepFormAboveKeyboard() {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.checkInForm.getRoot(), (form, insets) -> {
+            int keyboard = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
+            // MainActivity đã chừa sẵn phần thanh điều hướng.
+            int alreadyApplied = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.displayCutout()).bottom;
+            ViewGroup.MarginLayoutParams params =
+                    (ViewGroup.MarginLayoutParams) form.getLayoutParams();
+            params.bottomMargin = Math.max(0, keyboard - alreadyApplied);
+            form.setLayoutParams(params);
+            return insets;
+        });
+    }
+
+    private void hideKeyboard() {
+        Window window = requireActivity().getWindow();
+        WindowCompat.getInsetsController(window, binding.getRoot())
+                .hide(WindowInsetsCompat.Type.ime());
+    }
+
+    /** Chỉ gọi khi màn hình đã resume: chuyển màn lúc app đang ở nền sẽ ném lỗi. */
+    private void openDiaryIfSaved() {
+        if (viewModel.getStatus().getValue() == CheckInViewModel.CaptureStatus.SAVED
+                && getActivity() instanceof MainActivity) {
+            Toast.makeText(requireContext(), R.string.msg_check_in_saved, Toast.LENGTH_SHORT).show();
+            ((MainActivity) getActivity()).navigateToRootTab(R.id.nav_diary);
+        }
     }
 
     @Override
@@ -299,15 +378,20 @@ public class CheckInCameraFragment extends Fragment {
         locationPermissionLauncher.launch(LOCATION_PERMISSIONS);
     }
 
-    /** Hiện khung chụp hoặc khung xem lại; camera chỉ bật khi đang ở khung chụp. */
+    /** Hiện khung chụp hoặc form; camera chỉ bật khi đang ở khung chụp. Đang lưu thì khóa form. */
     private void renderCapture() {
         CheckInViewModel.CaptureStatus status = viewModel.getStatus().getValue();
         boolean canCapture = hasBackCamera() && hasCameraPermission();
-        boolean reviewing = status == CheckInViewModel.CaptureStatus.REVIEW;
+        boolean capturing = status == CheckInViewModel.CaptureStatus.PREVIEW
+                || status == CheckInViewModel.CaptureStatus.CAPTURING;
+        boolean editable = status == CheckInViewModel.CaptureStatus.REVIEW;
 
-        setVisible(binding.cameraContent, canCapture && !reviewing);
-        setVisible(binding.checkInForm.getRoot(), canCapture && reviewing);
-        if (canCapture && !reviewing) {
+        setVisible(binding.cameraContent, canCapture && capturing);
+        setVisible(binding.checkInForm.getRoot(), canCapture && !capturing);
+        binding.checkInForm.btnRetakePhoto.setEnabled(editable);
+        binding.checkInForm.tilCaption.setEnabled(editable);
+        binding.checkInForm.ratingBar.setIsIndicator(!editable);
+        if (canCapture && capturing) {
             startCamera();
         } else {
             stopCamera();

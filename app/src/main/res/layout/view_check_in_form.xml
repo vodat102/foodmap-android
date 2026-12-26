@@ -76,8 +76,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:hint="@string/hint_check_in_caption"
-            app:counterEnabled="true"
-            app:counterMaxLength="200">
+            app:counterEnabled="true">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/et_caption"
@@ -101,7 +100,15 @@
             android:numStars="5"
             android:stepSize="1" />
 
-        <!-- Bật ở S3-03, khi đã lưu được check-in -->
+        <TextView
+            android:id="@+id/tv_rating_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/error_check_in_rating_required"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="?attr/colorError"
+            android:visibility="gone" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_finish_checkin"
             android:layout_width="match_parent"
