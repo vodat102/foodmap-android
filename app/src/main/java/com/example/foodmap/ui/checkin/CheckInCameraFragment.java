@@ -41,6 +41,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.foodmap.MainActivity;
 import com.example.foodmap.R;
+import com.example.foodmap.data.repository.RestaurantWithDistance;
 import com.example.foodmap.databinding.FragmentCheckInCameraBinding;
 import com.example.foodmap.util.LocationHelper;
 import com.example.foodmap.util.PermissionStatus;
@@ -217,6 +218,10 @@ public class CheckInCameraFragment extends Fragment {
                     Math.round(binding.checkInForm.ratingBar.getRating()));
         });
 
+        binding.checkInForm.btnPickRestaurant.setOnClickListener(v -> openRestaurantPicker());
+
+        viewModel.getRestaurantChoice().observe(getViewLifecycleOwner(), choice ->
+                binding.checkInForm.tvRestaurant.setText(getRestaurantText(choice)));
         viewModel.getCanSave().observe(getViewLifecycleOwner(),
                 binding.checkInForm.btnFinishCheckin::setEnabled);
         viewModel.getCaptionError().observe(getViewLifecycleOwner(), hasError ->
@@ -227,6 +232,31 @@ public class CheckInCameraFragment extends Fragment {
         viewModel.getRatingError().observe(getViewLifecycleOwner(), hasError ->
                 setVisible(binding.checkInForm.tvRatingError, hasError));
         keepFormAboveKeyboard();
+    }
+
+    private void openRestaurantPicker() {
+        hideKeyboard();
+        // Bấm nhanh hai lần chỉ mở một bảng.
+        if (getChildFragmentManager().findFragmentByTag(RestaurantPickerFragment.TAG) == null) {
+            new RestaurantPickerFragment()
+                    .showNow(getChildFragmentManager(), RestaurantPickerFragment.TAG);
+        }
+    }
+
+    @NonNull
+    private String getRestaurantText(@NonNull RestaurantChoice choice) {
+        RestaurantWithDistance restaurant = choice.getRestaurant();
+        if (restaurant == null) {
+            return getString(choice.isPickedByUser()
+                    ? R.string.check_in_no_restaurant : R.string.msg_no_restaurant_selected);
+        }
+        String name = restaurant.getRestaurant().getName();
+        Double distanceKm = restaurant.getDistanceKm();
+        if (choice.isPickedByUser() || distanceKm == null) {
+            return name;
+        }
+        return getString(R.string.msg_suggested_restaurant, name,
+                RestaurantPickerAdapter.formatDistance(requireContext(), distanceKm));
     }
 
     /**
@@ -389,6 +419,7 @@ public class CheckInCameraFragment extends Fragment {
         setVisible(binding.cameraContent, canCapture && capturing);
         setVisible(binding.checkInForm.getRoot(), canCapture && !capturing);
         binding.checkInForm.btnRetakePhoto.setEnabled(editable);
+        binding.checkInForm.btnPickRestaurant.setEnabled(editable);
         binding.checkInForm.tilCaption.setEnabled(editable);
         binding.checkInForm.ratingBar.setIsIndicator(!editable);
         if (canCapture && capturing) {
