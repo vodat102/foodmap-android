@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.foodmap.R;
 import com.example.foodmap.databinding.ItemSearchResultBinding;
+import com.example.foodmap.ui.restaurant.AssetImageLoader;
 
 import java.text.NumberFormat;
 import java.util.Locale;
@@ -22,8 +23,10 @@ public class SearchResultAdapter extends ListAdapter<SearchResultItem, SearchRes
         void onItemClick(long restaurantId);
     }
 
+    private static final int THUMBNAIL_MAX_PX = 240;
+
     private static final DiffUtil.ItemCallback<SearchResultItem> DIFF_CALLBACK =
-            new DiffUtil.ItemCallback<SearchResultItem>() {
+            new DiffUtil.ItemCallback<>() {
                 @Override
                 public boolean areItemsTheSame(@NonNull SearchResultItem oldItem,
                                                @NonNull SearchResultItem newItem) {
@@ -38,7 +41,8 @@ public class SearchResultAdapter extends ListAdapter<SearchResultItem, SearchRes
             };
 
     private final OnItemClickListener listener;
-    private final NumberFormat numberFormat = NumberFormat.getIntegerInstance(new Locale("vi", "VN"));
+    private final NumberFormat numberFormat =
+            NumberFormat.getIntegerInstance(Locale.forLanguageTag("vi-VN"));
 
     public SearchResultAdapter(@NonNull OnItemClickListener listener) {
         super(DIFF_CALLBACK);
@@ -92,15 +96,20 @@ public class SearchResultAdapter extends ListAdapter<SearchResultItem, SearchRes
                     numberFormat.format(item.getPriceMin()),
                     numberFormat.format(item.getPriceMax())));
 
-            // Nếu imageName null hoặc chưa có ảnh drawable thật -> dùng ảnh mặc định
-            binding.ivThumbnail.setImageResource(android.R.drawable.ic_menu_gallery);
-            if (item.getImageName() != null && !item.getImageName().trim().isEmpty()) {
-                int resId = context.getResources().getIdentifier(
-                        item.getImageName(), "drawable", context.getPackageName());
-                if (resId != 0) {
-                    binding.ivThumbnail.setImageResource(resId);
-                }
+            if (item.getDistanceKm() != null) {
+                binding.tvDistance.setVisibility(View.VISIBLE);
+                binding.tvDistance.setText(
+                        context.getString(R.string.search_distance_km, item.getDistanceKm()));
+            } else {
+                binding.tvDistance.setVisibility(View.GONE);
             }
+
+            AssetImageLoader.load(
+                    binding.ivThumbnail,
+                    item.getImageName(),
+                    R.drawable.bg_restaurant_placeholder,
+                    THUMBNAIL_MAX_PX,
+                    THUMBNAIL_MAX_PX);
         }
     }
 }

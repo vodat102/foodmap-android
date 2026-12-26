@@ -18,6 +18,8 @@ public class SearchResultItem {
     private final double rating;
     @Nullable
     private final String imageName;
+    @Nullable
+    private final Double distanceKm;
 
     public SearchResultItem(
             long restaurantId,
@@ -27,7 +29,8 @@ public class SearchResultItem {
             int priceMin,
             int priceMax,
             double rating,
-            @Nullable String imageName) {
+            @Nullable String imageName,
+            @Nullable Double distanceKm) {
         this.restaurantId = restaurantId;
         this.restaurantName = restaurantName;
         this.address = address;
@@ -36,6 +39,7 @@ public class SearchResultItem {
         this.priceMax = priceMax;
         this.rating = rating;
         this.imageName = imageName;
+        this.distanceKm = distanceKm;
     }
 
     public long getRestaurantId() { return restaurantId; }
@@ -46,6 +50,7 @@ public class SearchResultItem {
     public int getPriceMax() { return priceMax; }
     public double getRating() { return rating; }
     @Nullable public String getImageName() { return imageName; }
+    @Nullable public Double getDistanceKm() { return distanceKm; }
 
     @Override
     public boolean equals(Object o) {
@@ -59,13 +64,14 @@ public class SearchResultItem {
                 && restaurantName.equals(that.restaurantName)
                 && address.equals(that.address)
                 && matchedFoods.equals(that.matchedFoods)
-                && Objects.equals(imageName, that.imageName);
+                && Objects.equals(imageName, that.imageName)
+                && Objects.equals(distanceKm, that.distanceKm);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(
                 restaurantId, restaurantName, address, matchedFoods,
-                priceMin, priceMax, rating, imageName);
+                priceMin, priceMax, rating, imageName, distanceKm);
     }
 }

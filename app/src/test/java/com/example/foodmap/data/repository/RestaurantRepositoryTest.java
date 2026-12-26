@@ -56,6 +56,19 @@ public class RestaurantRepositoryTest {
     }
 
     @Test
+    public void applyDistanceFilterAndSort_atExactMaxDistanceBoundary_keepsRestaurant() {
+        Restaurant onBoundary = restaurant(1L, "Đúng Biên", 10.8760, 106.8015, 4.2);
+        double exactDistanceKm = com.example.foodmap.util.DistanceCalculator.distanceKm(
+                USER_LAT, USER_LNG, onBoundary.getLatitude(), onBoundary.getLongitude());
+
+        List<RestaurantWithDistance> result = RestaurantRepository.applyDistanceFilterAndSort(
+                Collections.singletonList(onBoundary), USER_LAT, USER_LNG, exactDistanceKm);
+
+        assertEquals(1, result.size());
+        assertEquals(1L, result.get(0).getRestaurant().getId());
+    }
+
+    @Test
     public void applyDistanceFilterAndSort_noLocation_ignoresRadiusAndSortsByRatingDesc() {
         Restaurant lowRating = restaurant(1L, "Quán 3.8", 10.8760, 106.8015, 3.8);
         Restaurant highRating = restaurant(2L, "Quán 4.7", 10.8450, 106.7780, 4.7);

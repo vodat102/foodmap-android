@@ -7,6 +7,7 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
+import androidx.lifecycle.MutableLiveData;
 
 import com.example.foodmap.R;
 import com.example.foodmap.data.local.entity.Restaurant;
@@ -18,18 +19,19 @@ import com.example.foodmap.util.TextNormalizer;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 /**
- * Quản lý trạng thái tìm kiếm theo tên món (S2-03).
+ * Quản lý trạng thái tìm kiếm theo tên món (S2-03) và bộ lọc 3 tiêu chí (S2-04).
  * Kế thừa AndroidViewModel để không giữ tham chiếu trực tiếp tới Fragment/Activity.
  */
 public class SearchViewModel extends AndroidViewModel {
 
     public enum Status {
-        IDLE,     // Chưa nhập từ khóa
+        IDLE,     // Chưa nhập từ khóa và không bật bộ lọc
         LOADING,
         SUCCESS,  // Có kết quả (size > 0)
-        EMPTY,    // Đã tìm nhưng 0 kết quả
+        EMPTY,    // Đã tìm/lọc nhưng 0 kết quả
         ERROR
     }
 
@@ -49,11 +51,29 @@ public class SearchViewModel extends AndroidViewModel {
 
     private final RestaurantRepository restaurantRepository;
     private final MediatorLiveData<UiState> uiState = new MediatorLiveData<>();
+    private final MutableLiveData<FilterCriteria> filterCriteria =
+            new MutableLiveData<>(FilterCriteria.empty());
+
     @Nullable
-    private LiveData<?> currentSource;
+    private LiveData<Resource<List<RestaurantWithDistance>>> currentSource;
+
+    private String lastRawQuery = "";
+    @NonNull
+    private FilterCriteria currentFilter = FilterCriteria.empty();
+    @Nullable
+    private Double userLat;
+    @Nullable
+    private Double userLng;
+
+    private boolean hasLastQueryKey = false;
     @Nullable
     private String lastNormalizedQuery;
-    private String lastRawQuery = "";
+    @Nullable
+    private FilterCriteria lastAppliedFilter;
+    @Nullable
+    private Double lastUserLat;
+    @Nullable
+    private Double lastUserLng;
 
     public SearchViewModel(@NonNull Application application) {
         super(application);
@@ -67,44 +87,125 @@ public class SearchViewModel extends AndroidViewModel {
     }
 
     @NonNull
+    public LiveData<FilterCriteria> getFilterCriteria() {
+        return filterCriteria;
+    }
+
+    @NonNull
+    public FilterCriteria getCurrentFilter() {
+        return currentFilter;
+    }
+
+    @NonNull
     public String getLastRawQuery() {
         return lastRawQuery;
     }
 
+    public boolean hasLocation() {
+        return userLat != null && userLng != null
+                && Double.isFinite(userLat) && Double.isFinite(userLng);
+    }
+
+    public void setLocation(@Nullable Double lat, @Nullable Double lng) {
+        Double safeLat = null;
+        Double safeLng = null;
+        if (lat != null && lng != null && Double.isFinite(lat) && Double.isFinite(lng)) {
+            safeLat = lat;
+            safeLng = lng;
+        }
+
+        if (Objects.equals(userLat, safeLat) && Objects.equals(userLng, safeLng)) {
+            return;
+        }
+
+        userLat = safeLat;
+        userLng = safeLng;
+
+        if (!hasLocation() && currentFilter.getMaxDistanceKm() != null) {
+            currentFilter = currentFilter.withoutDistance();
+            filterCriteria.setValue(currentFilter);
+        }
+
+        if (!lastRawQuery.trim().isEmpty() || currentFilter.isActive()) {
+            executeQuery(lastRawQuery, true);
+        }
+    }
+
+    public void applyFilters(@Nullable FilterCriteria rawCriteria) {
+        FilterCriteria safe = rawCriteria == null ? FilterCriteria.empty() : rawCriteria;
+        if (!hasLocation()) {
+            safe = safe.withoutDistance();
+        }
+        currentFilter = safe;
+        filterCriteria.setValue(safe);
+        executeQuery(lastRawQuery, false);
+    }
+
+    public void clearFilters() {
+        applyFilters(FilterCriteria.empty());
+    }
+
     public void retry() {
-        String raw = lastRawQuery;
-        lastNormalizedQuery = null; // ép chạy lại truy vấn
-        search(raw);
+        executeQuery(lastRawQuery, true);
     }
 
     public void search(@Nullable String rawQuery) {
+        executeQuery(rawQuery, false);
+    }
+
+    private void executeQuery(@Nullable String rawQuery, boolean forceReload) {
         String safeRaw = rawQuery == null ? "" : rawQuery;
         lastRawQuery = safeRaw;
+        String trimmed = safeRaw.trim();
         String normalized = TextNormalizer.normalize(safeRaw);
+        FilterCriteria criteria = currentFilter;
 
-        // Nếu xóa trắng ô tìm kiếm (hoặc chỉ toàn khoảng trắng/dấu câu) -> về gợi ý ban đầu
-        if (normalized.isEmpty()) {
+        // Ca A: chưa nhập từ khóa và không bật bộ lọc -> IDLE
+        if (trimmed.isEmpty() && !criteria.isActive()) {
             detachCurrentSource();
-            lastNormalizedQuery = "";
+            recordQueryKey(normalized, criteria);
             uiState.setValue(new UiState(Status.IDLE, Collections.emptyList(), 0));
             return;
         }
 
-        // Tránh truy vấn lặp lại cùng từ khóa (vd khi Fragment tạo lại lúc xoay máy)
+        // Ca B: người dùng gõ toàn dấu câu (vd "---", "()") -> trả EMPTY,
+        // tuyệt đối không truyền null xuống Repository làm trả về toàn bộ quán
+        if (!trimmed.isEmpty() && normalized.isEmpty()) {
+            detachCurrentSource();
+            recordQueryKey(normalized, criteria);
+            uiState.setValue(new UiState(Status.EMPTY, Collections.emptyList(), 0));
+            return;
+        }
+
+        // Chống truy vấn lặp khi normalized, criteria, userLat, userLng đều không đổi
+        // và trạng thái hiện tại != ERROR
         UiState existing = uiState.getValue();
-        if (normalized.equals(lastNormalizedQuery)
+        if (!forceReload
+                && hasLastQueryKey
+                && Objects.equals(normalized, lastNormalizedQuery)
+                && Objects.equals(criteria, lastAppliedFilter)
+                && Objects.equals(userLat, lastUserLat)
+                && Objects.equals(userLng, lastUserLng)
                 && existing != null
                 && existing.status != Status.ERROR) {
             return;
         }
-        lastNormalizedQuery = normalized;
 
+        recordQueryKey(normalized, criteria);
         detachCurrentSource();
         uiState.setValue(new UiState(Status.LOADING, Collections.emptyList(), 0));
 
+        // Ca C: trimmed rỗng nhưng có bộ lọc -> truyền null cho keyword để lọc toàn bộ quán
+        String keywordArg = trimmed.isEmpty() ? null : safeRaw;
         LiveData<Resource<List<RestaurantWithDistance>>> source =
                 restaurantRepository.searchAndFilterRestaurants(
-                        safeRaw, null, null, null, null, null, null);
+                        keywordArg,
+                        userLat,
+                        userLng,
+                        criteria.getMaxDistanceKm(),
+                        criteria.getMinPrice(),
+                        criteria.getMaxPrice(),
+                        criteria.getMinRating());
         currentSource = source;
 
         uiState.addSource(source, resource -> {
@@ -130,6 +231,14 @@ public class SearchViewModel extends AndroidViewModel {
         });
     }
 
+    private void recordQueryKey(@NonNull String normalized, @NonNull FilterCriteria criteria) {
+        hasLastQueryKey = true;
+        lastNormalizedQuery = normalized;
+        lastAppliedFilter = criteria;
+        lastUserLat = userLat;
+        lastUserLng = userLng;
+    }
+
     @NonNull
     private List<SearchResultItem> mapResults(@Nullable List<RestaurantWithDistance> data) {
         if (data == null || data.isEmpty()) {
@@ -137,19 +246,20 @@ public class SearchViewModel extends AndroidViewModel {
         }
         List<SearchResultItem> items = new ArrayList<>(data.size());
         for (RestaurantWithDistance entry : data) {
-            if (entry == null || entry.getRestaurant() == null) {
+            if (entry == null) {
                 continue;
             }
             Restaurant r = entry.getRestaurant();
             items.add(new SearchResultItem(
                     r.getId(),
-                    r.getName() != null ? r.getName() : "",
-                    r.getAddress() != null ? r.getAddress() : "",
+                    r.getName(),
+                    r.getAddress(),
                     "",
                     r.getPriceMin(),
                     r.getPriceMax(),
                     r.getRating(),
-                    r.getImageName()));
+                    r.getImageName(),
+                    entry.getDistanceKm()));
         }
         return items;
     }
@@ -164,6 +274,5 @@ public class SearchViewModel extends AndroidViewModel {
     @Override
     protected void onCleared() {
         detachCurrentSource();
-        super.onCleared();
     }
 }
