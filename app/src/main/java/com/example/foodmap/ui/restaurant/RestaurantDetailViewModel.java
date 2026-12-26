@@ -9,16 +9,18 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
 
 import com.example.foodmap.R;
+import com.example.foodmap.data.repository.FavoriteRepository;
 import com.example.foodmap.data.repository.RestaurantDetail;
 import com.example.foodmap.data.repository.RestaurantRepository;
 import com.example.foodmap.util.Resource;
 
 /**
- * ViewModel cho màn Chi tiết quán (S2-05).
+ * ViewModel cho màn Chi tiết quán (S2-05) và trạng thái Yêu thích (S2-06).
  */
 public class RestaurantDetailViewModel extends AndroidViewModel {
 
     private final RestaurantRepository restaurantRepository;
+    private final FavoriteRepository favoriteRepository;
     private final MediatorLiveData<Resource<RestaurantDetail>> detailState =
             new MediatorLiveData<>();
 
@@ -27,9 +29,14 @@ public class RestaurantDetailViewModel extends AndroidViewModel {
     private long currentRestaurantId = -1L;
     private boolean hasLoadedId = false;
 
+    private long favoriteRestaurantId = -1L;
+    @Nullable
+    private LiveData<Boolean> isFavorite;
+
     public RestaurantDetailViewModel(@NonNull Application application) {
         super(application);
         this.restaurantRepository = new RestaurantRepository(application);
+        this.favoriteRepository = new FavoriteRepository(application);
     }
 
     @NonNull
@@ -70,6 +77,23 @@ public class RestaurantDetailViewModel extends AndroidViewModel {
         long targetId = currentRestaurantId;
         hasLoadedId = false;
         loadRestaurant(targetId);
+    }
+
+    @NonNull
+    public LiveData<Boolean> isFavorite(long restaurantId) {
+        if (isFavorite == null || favoriteRestaurantId != restaurantId) {
+            favoriteRestaurantId = restaurantId;
+            isFavorite = favoriteRepository.isFavorite(restaurantId);
+        }
+        return isFavorite;
+    }
+
+    public void addFavorite(long restaurantId) {
+        favoriteRepository.addFavorite(restaurantId);
+    }
+
+    public void removeFavorite(long restaurantId) {
+        favoriteRepository.removeFavorite(restaurantId);
     }
 
     private void detachCurrentSource() {

@@ -1,12 +1,18 @@
 package com.example.foodmap.ui.restaurant;
 
+import android.graphics.Color;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.drawable.DrawableCompat;
+import androidx.core.view.MenuItemCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -16,11 +22,14 @@ import com.example.foodmap.data.local.entity.Restaurant;
 import com.example.foodmap.data.repository.RestaurantDetail;
 import com.example.foodmap.databinding.FragmentRestaurantDetailBinding;
 import com.example.foodmap.util.Resource;
+import com.google.android.material.color.MaterialColors;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.List;
 
 /**
- * Màn hình Chi tiết quán (S2-05: US-007, US-009).
+ * Màn hình Chi tiết quán (S2-05: US-007, US-009) và nút Yêu thích (S2-06).
  */
 public class RestaurantDetailFragment extends Fragment {
 
@@ -30,6 +39,10 @@ public class RestaurantDetailFragment extends Fragment {
     private FragmentRestaurantDetailBinding binding;
     private RestaurantDetailViewModel viewModel;
     private MenuAdapter menuAdapter;
+    @Nullable
+    private MenuItem favoriteMenuItem;
+    private long restaurantId = INVALID_RESTAURANT_ID;
+    private boolean isCurrentlyFavorite = false;
 
     public static RestaurantDetailFragment newInstance(long restaurantId) {
         RestaurantDetailFragment fragment = new RestaurantDetailFragment();
@@ -51,10 +64,17 @@ public class RestaurantDetailFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        Bundle args = getArguments();
+        restaurantId = args != null
+                ? args.getLong(ARG_RESTAURANT_ID, INVALID_RESTAURANT_ID)
+                : INVALID_RESTAURANT_ID;
+
         viewModel = new ViewModelProvider(this).get(RestaurantDetailViewModel.class);
 
         binding.toolbar.setNavigationOnClickListener(v ->
                 requireActivity().getOnBackPressedDispatcher().onBackPressed());
+
+        setupFavoriteMenu();
 
         menuAdapter = new MenuAdapter();
         binding.rvMenu.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -63,11 +83,14 @@ public class RestaurantDetailFragment extends Fragment {
         binding.btnRetry.setOnClickListener(v -> viewModel.retry());
 
         observeViewModel();
-
-        long restaurantId = getArguments() != null
-                ? getArguments().getLong(ARG_RESTAURANT_ID, INVALID_RESTAURANT_ID)
-                : INVALID_RESTAURANT_ID;
         viewModel.loadRestaurant(restaurantId);
+
+        if (restaurantId > 0L) {
+            viewModel.isFavorite(restaurantId).observe(getViewLifecycleOwner(), isFav -> {
+                isCurrentlyFavorite = Boolean.TRUE.equals(isFav);
+                updateFavoriteIcon(isCurrentlyFavorite);
+            });
+        }
     }
 
     private void observeViewModel() {
@@ -98,12 +121,18 @@ public class RestaurantDetailFragment extends Fragment {
         binding.layoutLoading.setVisibility(View.VISIBLE);
         binding.layoutError.setVisibility(View.GONE);
         binding.scrollContent.setVisibility(View.GONE);
+        if (favoriteMenuItem != null) {
+            favoriteMenuItem.setVisible(false);
+        }
     }
 
     private void showError(int messageRes) {
         binding.layoutLoading.setVisibility(View.GONE);
         binding.scrollContent.setVisibility(View.GONE);
         binding.layoutError.setVisibility(View.VISIBLE);
+        if (favoriteMenuItem != null) {
+            favoriteMenuItem.setVisible(false);
+        }
         binding.tvErrorMessage.setText(
                 messageRes != Resource.NO_MESSAGE
                         ? messageRes
@@ -117,6 +146,11 @@ public class RestaurantDetailFragment extends Fragment {
 
         Restaurant r = detail.getRestaurant();
         binding.toolbar.setTitle(r.getName());
+        if (favoriteMenuItem != null && restaurantId > 0L) {
+            favoriteMenuItem.setVisible(true);
+            updateFavoriteIcon(isCurrentlyFavorite);
+        }
+
         binding.tvRestaurantName.setText(r.getName());
         binding.tvRating.setText(getString(
                 R.string.detail_rating_format,
@@ -156,12 +190,79 @@ public class RestaurantDetailFragment extends Fragment {
         return getString(R.string.detail_hours_range, openText, closeText);
     }
 
+    private void setupFavoriteMenu() {
+        binding.toolbar.getMenu().clear();
+        binding.toolbar.inflateMenu(R.menu.menu_restaurant_detail);
+        favoriteMenuItem = binding.toolbar.getMenu().findItem(R.id.action_toggle_favorite);
+
+        binding.toolbar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_toggle_favorite) {
+                handleFavoriteClick();
+                return true;
+            }
+            return false;
+        });
+
+        if (favoriteMenuItem != null) {
+            favoriteMenuItem.setVisible(false);
+        }
+        updateFavoriteIcon(false);
+    }
+
+    private void handleFavoriteClick() {
+        if (viewModel == null || restaurantId <= 0L) {
+            return;
+        }
+        if (isCurrentlyFavorite) {
+            new MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.favorite_remove_dialog_title)
+                    .setMessage(R.string.favorite_remove_dialog_message)
+                    .setNegativeButton(R.string.favorite_cancel, null)
+                    .setPositiveButton(R.string.favorite_remove_confirm, (dialog, which) -> {
+                        viewModel.removeFavorite(restaurantId);
+                        showSnackbar(R.string.favorite_removed_msg);
+                    })
+                    .show();
+        } else {
+            viewModel.addFavorite(restaurantId);
+            showSnackbar(R.string.favorite_added_msg);
+        }
+    }
+
+    private void updateFavoriteIcon(boolean isFavorite) {
+        if (binding == null || favoriteMenuItem == null) {
+            return;
+        }
+        int iconRes = isFavorite ? R.drawable.ic_favorite_saved : R.drawable.ic_favorite_border;
+        int titleRes = isFavorite ? R.string.favorite_remove : R.string.favorite_add;
+        int tintColor = isFavorite
+                ? MaterialColors.getColor(binding.toolbar, androidx.appcompat.R.attr.colorError, Color.RED)
+                : MaterialColors.getColor(binding.toolbar, com.google.android.material.R.attr.colorOnSurfaceVariant, Color.DKGRAY);
+
+        Drawable rawIcon = ContextCompat.getDrawable(requireContext(), iconRes);
+        if (rawIcon != null) {
+            Drawable tintedIcon = DrawableCompat.wrap(rawIcon).mutate();
+            DrawableCompat.setTint(tintedIcon, tintColor);
+            favoriteMenuItem.setIcon(tintedIcon);
+        }
+
+        favoriteMenuItem.setTitle(titleRes);
+        MenuItemCompat.setContentDescription(favoriteMenuItem, getString(titleRes));
+    }
+
+    private void showSnackbar(int messageResId) {
+        if (binding != null) {
+            Snackbar.make(binding.getRoot(), messageResId, Snackbar.LENGTH_SHORT).show();
+        }
+    }
+
     @Override
     public void onDestroyView() {
         if (binding != null) {
             binding.rvMenu.setAdapter(null);
             binding = null;
         }
+        favoriteMenuItem = null;
         super.onDestroyView();
     }
 }
