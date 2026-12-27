@@ -74,6 +74,16 @@
     <string name="diary_empty_subtitle">Chụp món ăn từ Trang chủ để bắt đầu lưu nhật ký ăn uống của bạn.</string>
     <string name="diary_cd_check_in_photo">Ảnh món ăn đã check-in</string>
     <string name="diary_no_restaurant">Không gắn quán</string>
+    <string name="diary_cd_more">Sửa hoặc xóa check-in</string>
+    <string name="diary_action_edit">Sửa</string>
+    <string name="diary_action_delete">Xóa</string>
+    <string name="diary_edit_title">Sửa check-in</string>
+    <string name="diary_edit_save">Lưu thay đổi</string>
+    <string name="diary_check_in_updated">Đã sửa check-in.</string>
+    <string name="diary_delete_title">Xóa check-in này?</string>
+    <string name="diary_delete_message">Ảnh của check-in cũng bị xóa và không khôi phục được.</string>
+    <string name="diary_delete_cancel">Hủy</string>
+    <string name="diary_check_in_deleted">Đã xóa check-in.</string>
 
     <!-- S2-02 & S3-09: Trang chủ -->
     <string name="home_search_hint">Tìm theo tên món ăn…</string>

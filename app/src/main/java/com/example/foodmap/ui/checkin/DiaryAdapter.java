@@ -45,13 +45,21 @@ class DiaryAdapter extends ListAdapter<CheckInWithRestaurant, DiaryAdapter.ViewH
                 }
             };
 
+    interface OnMoreClickListener {
+        /** @param anchor nút ⋮ vừa bấm, để menu mở ngay cạnh nút */
+        void onMoreClick(@NonNull View anchor, @NonNull CheckIn checkIn);
+    }
+
     private final DiaryPhotoLoader photoLoader;
+    private final OnMoreClickListener onMoreClickListener;
     private final SimpleDateFormat dateFormat =
             new SimpleDateFormat(CAPTURED_AT_PATTERN, Locale.getDefault());
 
-    DiaryAdapter(@NonNull DiaryPhotoLoader photoLoader) {
+    DiaryAdapter(@NonNull DiaryPhotoLoader photoLoader,
+                 @NonNull OnMoreClickListener onMoreClickListener) {
         super(DIFF_CALLBACK);
         this.photoLoader = photoLoader;
+        this.onMoreClickListener = onMoreClickListener;
         // Dữ liệu đến sau khi xoay màn hình: chờ có dữ liệu rồi mới cuộn về chỗ cũ.
         setStateRestorationPolicy(StateRestorationPolicy.PREVENT_WHEN_EMPTY);
     }
@@ -94,6 +102,7 @@ class DiaryAdapter extends ListAdapter<CheckInWithRestaurant, DiaryAdapter.ViewH
             binding.tvCaption.setText(checkIn.getCaption());
             binding.tvCaption.setVisibility(checkIn.getCaption() != null ? View.VISIBLE : View.GONE);
             binding.tvCapturedAt.setText(dateFormat.format(new Date(checkIn.getCapturedAt())));
+            binding.btnMore.setOnClickListener(v -> onMoreClickListener.onMoreClick(v, checkIn));
             bindPhoto(checkIn.getPhotoPath());
         }
 
