@@ -33,6 +33,16 @@ final class RestaurantChoice {
         return new RestaurantChoice(restaurant, true);
     }
 
+    /**
+     * Lựa chọn sau khi có gợi ý mới. Người dùng đã tự chọn thì giữ nguyên, kể cả chọn không gắn quán.
+     *
+     * @param suggestion null khi không có quán nào nên gợi ý
+     */
+    @NonNull
+    RestaurantChoice withSuggestion(@Nullable RestaurantWithDistance suggestion) {
+        return pickedByUser ? this : suggested(suggestion);
+    }
+
     @Nullable
     RestaurantWithDistance getRestaurant() {
         return restaurant;

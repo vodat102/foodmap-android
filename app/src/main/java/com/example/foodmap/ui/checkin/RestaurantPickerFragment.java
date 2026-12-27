@@ -67,18 +67,16 @@ public class RestaurantPickerFragment extends BottomSheetDialogFragment {
             @Override
             public void afterTextChanged(Editable text) {
                 // Đổi từ khóa thì xem từ kết quả đầu tiên.
-                renderRestaurants(() -> {
-                    if (binding != null) {
-                        binding.rvRestaurants.scrollToPosition(0);
-                    }
-                });
+                renderRestaurants(true);
             }
         });
 
         viewModel.getRestaurants().observe(getViewLifecycleOwner(), result -> {
             if (result.getData() != null) {
                 restaurants = result.getData();
-                renderRestaurants(null);
+                // Đang ở đầu danh sách mà vị trí về thì vẫn ở đầu, để thấy quán gần nhất.
+                renderRestaurants(adapter.getItemCount() > 0
+                        && !binding.rvRestaurants.canScrollVertically(-1));
             }
         });
         viewModel.getStatus().observe(getViewLifecycleOwner(), status -> {
@@ -99,12 +97,16 @@ public class RestaurantPickerFragment extends BottomSheetDialogFragment {
         }
     }
 
-    private void renderRestaurants(@Nullable Runnable onRendered) {
+    private void renderRestaurants(boolean scrollToTop) {
         Editable keyword = binding.etSearch.getText();
         List<RestaurantWithDistance> matches =
                 filterByName(restaurants, keyword == null ? "" : keyword.toString());
         binding.tvNoResult.setVisibility(matches.isEmpty() ? View.VISIBLE : View.GONE);
-        adapter.submitList(matches, onRendered);
+        adapter.submitList(matches, () -> {
+            if (scrollToTop && binding != null) {
+                binding.rvRestaurants.scrollToPosition(0);
+            }
+        });
     }
 
     /** Tìm theo tên quán, không phân biệt dấu và hoa thường; giữ nguyên thứ tự. */

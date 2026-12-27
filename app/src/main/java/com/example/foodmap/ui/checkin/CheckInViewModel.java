@@ -120,17 +120,13 @@ public class CheckInViewModel extends AndroidViewModel {
         restaurantChoice.setValue(RestaurantChoice.picked(restaurant));
     }
 
-    /** Người dùng đã tự chọn thì giữ nguyên, kể cả khi vị trí về trễ hoặc chụp lại. */
+    /** Chạy lại mỗi khi vị trí về hoặc chụp lại, vì cả hai làm danh sách quán được tính lại. */
     private void updateSuggestion(@NonNull Resource<List<RestaurantWithDistance>> result) {
-        if (getChoice().isPickedByUser()) {
-            return;
-        }
         CaptureInfo info = captureInfo.getValue();
         List<RestaurantWithDistance> data = result.getData();
-        restaurantChoice.setValue(info == null || data == null
-                ? RestaurantChoice.NONE
-                : RestaurantChoice.suggested(
-                        RestaurantSuggester.suggest(data, info.getAccuracyMeters())));
+        RestaurantWithDistance suggestion = info == null || data == null
+                ? null : RestaurantSuggester.suggest(data, info.getAccuracyMeters());
+        restaurantChoice.setValue(getChoice().withSuggestion(suggestion));
     }
 
     @NonNull

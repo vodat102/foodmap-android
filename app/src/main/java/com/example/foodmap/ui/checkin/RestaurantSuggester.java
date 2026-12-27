@@ -24,18 +24,23 @@ public final class RestaurantSuggester {
     @Nullable
     public static RestaurantWithDistance suggest(@NonNull List<RestaurantWithDistance> restaurants,
                                                  @Nullable Float accuracyMeters) {
-        if (accuracyMeters == null || accuracyMeters > MAX_ACCURACY_METERS) {
+        if (accuracyMeters == null || !isInRange(accuracyMeters, MAX_ACCURACY_METERS)) {
             // Sai số lớn thì "gần nhất" chỉ là ngẫu nhiên, gợi ý sẽ sai quán.
             return null;
         }
         RestaurantWithDistance nearest = null;
         for (RestaurantWithDistance candidate : restaurants) {
             Double distanceKm = candidate.getDistanceKm();
-            if (distanceKm != null && distanceKm <= MAX_DISTANCE_KM
+            if (distanceKm != null && isInRange(distanceKm, MAX_DISTANCE_KM)
                     && (nearest == null || distanceKm < nearest.getDistanceKm())) {
                 nearest = candidate;
             }
         }
         return nearest;
+    }
+
+    /** NaN cũng bị loại, vì mọi phép so sánh với NaN đều ra false. */
+    private static boolean isInRange(double value, double max) {
+        return value >= 0 && value <= max;
     }
 }

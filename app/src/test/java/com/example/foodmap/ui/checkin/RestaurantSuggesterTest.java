@@ -44,6 +44,24 @@ public class RestaurantSuggesterTest {
     }
 
     @Test
+    public void suggest_invalidAccuracy_returnsNull() {
+        assertNull(RestaurantSuggester.suggest(oneAt(0.01), Float.NaN));
+        assertNull(RestaurantSuggester.suggest(oneAt(0.01), -1f));
+        assertNull(RestaurantSuggester.suggest(oneAt(0.01), Float.POSITIVE_INFINITY));
+        assertNotNull(RestaurantSuggester.suggest(oneAt(0.01), 0f));
+    }
+
+    @Test
+    public void suggest_skipsInvalidDistances() {
+        List<RestaurantWithDistance> restaurants = Arrays.asList(at(1, Double.NaN), at(2, -1.0),
+                at(3, Double.NEGATIVE_INFINITY), at(4, Double.POSITIVE_INFINITY), at(5, 0.1));
+        RestaurantWithDistance suggestion = RestaurantSuggester.suggest(restaurants, GOOD_ACCURACY);
+        assertNotNull(suggestion);
+        assertEquals(5, suggestion.getRestaurant().getId());
+        assertNotNull(RestaurantSuggester.suggest(oneAt(0.0), GOOD_ACCURACY));
+    }
+
+    @Test
     public void suggest_unknownAccuracy_returnsNull() {
         assertNull(RestaurantSuggester.suggest(oneAt(0.01), null));
     }
