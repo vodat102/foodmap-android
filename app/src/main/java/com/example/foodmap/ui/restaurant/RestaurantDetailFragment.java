@@ -21,6 +21,7 @@ import com.example.foodmap.R;
 import com.example.foodmap.data.local.entity.Restaurant;
 import com.example.foodmap.data.repository.RestaurantDetail;
 import com.example.foodmap.databinding.FragmentRestaurantDetailBinding;
+import com.example.foodmap.util.DirectionsHelper;
 import com.example.foodmap.util.Resource;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -43,6 +44,10 @@ public class RestaurantDetailFragment extends Fragment {
     private MenuItem favoriteMenuItem;
     private long restaurantId = INVALID_RESTAURANT_ID;
     private boolean isCurrentlyFavorite = false;
+    @Nullable
+    private Double currentLatitude;
+    @Nullable
+    private Double currentLongitude;
 
     public static RestaurantDetailFragment newInstance(long restaurantId) {
         RestaurantDetailFragment fragment = new RestaurantDetailFragment();
@@ -81,6 +86,7 @@ public class RestaurantDetailFragment extends Fragment {
         binding.rvMenu.setAdapter(menuAdapter);
 
         binding.btnRetry.setOnClickListener(v -> viewModel.retry());
+        binding.btnDirections.setOnClickListener(v -> handleDirectionsClick());
 
         observeViewModel();
         viewModel.loadRestaurant(restaurantId);
@@ -118,18 +124,24 @@ public class RestaurantDetailFragment extends Fragment {
     }
 
     private void showLoading() {
+        currentLatitude = null;
+        currentLongitude = null;
         binding.layoutLoading.setVisibility(View.VISIBLE);
         binding.layoutError.setVisibility(View.GONE);
         binding.scrollContent.setVisibility(View.GONE);
+        binding.btnDirections.setVisibility(View.GONE);
         if (favoriteMenuItem != null) {
             favoriteMenuItem.setVisible(false);
         }
     }
 
     private void showError(int messageRes) {
+        currentLatitude = null;
+        currentLongitude = null;
         binding.layoutLoading.setVisibility(View.GONE);
         binding.scrollContent.setVisibility(View.GONE);
         binding.layoutError.setVisibility(View.VISIBLE);
+        binding.btnDirections.setVisibility(View.GONE);
         if (favoriteMenuItem != null) {
             favoriteMenuItem.setVisible(false);
         }
@@ -146,6 +158,15 @@ public class RestaurantDetailFragment extends Fragment {
 
         Restaurant r = detail.getRestaurant();
         binding.toolbar.setTitle(r.getName());
+        if (restaurantId > 0L) {
+            currentLatitude = r.getLatitude();
+            currentLongitude = r.getLongitude();
+            binding.btnDirections.setVisibility(View.VISIBLE);
+        } else {
+            currentLatitude = null;
+            currentLongitude = null;
+            binding.btnDirections.setVisibility(View.GONE);
+        }
         if (favoriteMenuItem != null && restaurantId > 0L) {
             favoriteMenuItem.setVisible(true);
             updateFavoriteIcon(isCurrentlyFavorite);
@@ -250,6 +271,19 @@ public class RestaurantDetailFragment extends Fragment {
         MenuItemCompat.setContentDescription(favoriteMenuItem, getString(titleRes));
     }
 
+    private void handleDirectionsClick() {
+        if (!isAdded() || binding == null) {
+            return;
+        }
+        DirectionsHelper.DirectionsResult result =
+                DirectionsHelper.openDirections(requireContext(), currentLatitude, currentLongitude);
+        if (result == DirectionsHelper.DirectionsResult.INVALID_COORDINATES) {
+            showSnackbar(R.string.directions_missing_coords);
+        } else if (result == DirectionsHelper.DirectionsResult.NO_APP_AVAILABLE) {
+            showSnackbar(R.string.directions_open_failed);
+        }
+    }
+
     private void showSnackbar(int messageResId) {
         if (binding != null) {
             Snackbar.make(binding.getRoot(), messageResId, Snackbar.LENGTH_SHORT).show();
@@ -258,6 +292,8 @@ public class RestaurantDetailFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
+        currentLatitude = null;
+        currentLongitude = null;
         if (binding != null) {
             binding.rvMenu.setAdapter(null);
             binding = null;

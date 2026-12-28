@@ -169,4 +169,8 @@
     <string name="favorite_remove_confirm">Bỏ lưu</string>
     <string name="favorite_cancel">Hủy</string>
 
+    <!-- S2-06: Chỉ đường -->
+    <string name="directions_missing_coords">Quán chưa có tọa độ để chỉ đường.</string>
+    <string name="directions_open_failed">Không thể mở ứng dụng bản đồ hoặc trình duyệt.</string>
+
 </resources>
