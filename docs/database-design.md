@@ -239,7 +239,7 @@ Gợi ý cho T1-09:
 | Trang chủ (Flow 2) | Danh sách danh mục (`SELECT DISTINCT category`); quán theo danh mục (JOIN `restaurant_foods`, `foods`) | T2-01, T2-02 |
 | Chi tiết quán | Quán theo `id`; menu = `foods` JOIN `restaurant_foods` lấy kèm `price` | T2-05 |
 | Nhật ký (Flow 4) | `check_ins` LEFT JOIN `restaurants` (lấy tên quán, có thể null), `ORDER BY capturedAt DESC` | T3-04 |
-| Gợi ý quán khi check-in | Lấy tất cả quán, Repository tính khoảng cách tới vị trí chụp, chọn quán gần nhất trong bán kính | T3-02 |
+| Gợi ý quán khi check-in | Lấy tất cả quán, Repository tính khoảng cách tới vị trí chụp, chọn quán gần nhất trong bán kính 200 m; sai số vị trí trên 100 m hoặc không rõ thì không gợi ý | T3-02 |
 | Yêu thích | `favorites` JOIN `restaurants`, `ORDER BY savedAt DESC`; kiểm tra đã lưu theo `restaurantId` | T1-06, T3-07, T3-08 |
 
 Ví dụ truy vấn tìm kiếm (dùng `LEFT JOIN` để quán chưa có menu vẫn tìm được theo tên quán):
