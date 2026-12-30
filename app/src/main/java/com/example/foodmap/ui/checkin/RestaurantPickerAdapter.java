@@ -1,6 +1,5 @@
 package com.example.foodmap.ui.checkin;
 
-import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,19 +9,16 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.foodmap.R;
 import com.example.foodmap.data.local.entity.Restaurant;
 import com.example.foodmap.data.repository.RestaurantWithDistance;
 import com.example.foodmap.databinding.ItemPickRestaurantBinding;
+import com.example.foodmap.ui.restaurant.RestaurantFormatters;
 
-import java.util.Locale;
 import java.util.Objects;
 
 /** Danh sách quán trong bảng chọn quán của check-in. */
 class RestaurantPickerAdapter
         extends ListAdapter<RestaurantWithDistance, RestaurantPickerAdapter.ViewHolder> {
-    private static final Locale VI_LOCALE = new Locale("vi", "VN");
-
     interface OnRestaurantClickListener {
         void onRestaurantClick(@NonNull RestaurantWithDistance restaurant);
     }
@@ -52,15 +48,6 @@ class RestaurantPickerAdapter
         this.listener = listener;
     }
 
-    /** Dưới 1 km hiện mét, từ 1 km hiện km. */
-    @NonNull
-    static String formatDistance(@NonNull Context context, double distanceKm) {
-        long meters = Math.round(distanceKm * 1000);
-        return meters < 1000
-                ? String.format(VI_LOCALE, context.getString(R.string.home_distance_m), meters)
-                : String.format(VI_LOCALE, context.getString(R.string.home_distance_km), distanceKm);
-    }
-
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -88,7 +75,7 @@ class RestaurantPickerAdapter
             binding.tvAddress.setText(restaurant.getAddress());
             binding.tvDistance.setVisibility(distanceKm != null ? View.VISIBLE : View.GONE);
             if (distanceKm != null) {
-                binding.tvDistance.setText(formatDistance(itemView.getContext(), distanceKm));
+                binding.tvDistance.setText(RestaurantFormatters.formatDistance(distanceKm));
             }
             itemView.setOnClickListener(v -> listener.onRestaurantClick(item));
         }

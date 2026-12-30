@@ -29,6 +29,7 @@
             android:layout_height="wrap_content"
             android:contentDescription="@string/label_check_in_rating"
             android:numStars="5"
+            android:progressTint="@color/rating_star"
             android:stepSize="1" />
 
         <TextView

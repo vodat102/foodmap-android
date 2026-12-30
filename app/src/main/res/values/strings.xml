@@ -5,7 +5,6 @@
     <string name = "nav_diary">Nhật ký</string>
     <string name = "nav_favorite">Yêu thích</string>
 
-    <string name = "title_home">Trang chủ</string>
     <string name = "title_search">Tìm kiếm &amp; Lọc</string>
     <string name = "title_restaurant_detail">Chi tiết quán</string>
     <string name = "title_check_in">Chụp Check-in</string>
@@ -68,8 +67,6 @@
     <string name="search_error_generic">Không thể tải kết quả tìm kiếm. Vui lòng thử lại.</string>
     <string name="search_btn_retry">Thử lại</string>
     <string name="search_matched_foods">Món khớp: %1$s</string>
-    <string name="search_price_range">%1$s – %2$sđ</string>
-    <string name="search_rating_format">%.1f ★</string>
     <string name="search_cd_default_food_image">Ảnh quán ăn mặc định</string>
 
     <!-- S2-07: Diary screen (Screen 5) -->
@@ -96,12 +93,6 @@
     <string name="home_btn_check_in">Check-in</string>
     <string name="home_cd_search">Tìm kiếm món ăn</string>
     <string name="home_cd_restaurant_image">Ảnh minh họa quán ăn</string>
-
-    <string name="home_distance_km">%.1f km</string>
-    <string name="home_distance_m">%d m</string>
-    <string name="home_price_range">%1$s – %2$sđ</string>
-    <string name="home_price_single">%1$sđ</string>
-    <string name="home_rating_format">%.1f</string>
 
     <string name="home_location_denied_msg">Chưa cấp quyền vị trí. Đang hiển thị quán theo đánh giá cao nhất và ẩn khoảng cách.</string>
     <string name="home_location_permanently_denied_msg">Quyền vị trí đã bị tắt trong Cài đặt. Đang hiển thị quán theo đánh giá cao nhất.</string>
@@ -145,9 +136,9 @@
     <string name="filter_error_min_greater_than_max">Giá tối thiểu phải nhỏ hơn hoặc bằng giá tối đa.</string>
     <string name="filter_section_rating">Đánh giá tối thiểu</string>
     <string name="filter_rating_all">Tất cả</string>
-    <string name="filter_rating_3_5">≥ 3.5★</string>
-    <string name="filter_rating_4_0">≥ 4.0★</string>
-    <string name="filter_rating_4_5">≥ 4.5★</string>
+    <string name="filter_rating_3_5">≥ 3,5★</string>
+    <string name="filter_rating_4_0">≥ 4,0★</string>
+    <string name="filter_rating_4_5">≥ 4,5★</string>
     <string name="filter_section_distance">Khoảng cách tối đa</string>
     <string name="filter_distance_no_gps">Chưa có vị trí GPS nên tạm tắt lọc theo khoảng cách.</string>
     <string name="filter_distance_unlimited">Không giới hạn</string>
@@ -155,7 +146,6 @@
     <string name="filter_distance_3km">≤ 3 km</string>
     <string name="filter_distance_5km">≤ 5 km</string>
     <string name="filter_empty_subtitle">Thử nới lỏng bộ lọc hoặc đổi từ khóa khác nhé.</string>
-    <string name="search_distance_km">%.1f km</string>
 
     <!-- S2-06: Yêu thích -->
     <string name="favorite_add">Lưu vào Yêu thích</string>

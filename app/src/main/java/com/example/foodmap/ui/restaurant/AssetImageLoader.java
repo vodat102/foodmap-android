@@ -52,7 +52,7 @@ public final class AssetImageLoader {
             int maxWidthPx,
             int maxHeightPx) {
         String safeName = sanitizeImageName(imageName);
-        imageView.setImageResource(placeholderResId);
+        showPlaceholder(imageView, placeholderResId);
         if (safeName == null) {
             imageView.setTag(null);
             return;
@@ -75,12 +75,19 @@ public final class AssetImageLoader {
                     return;
                 }
                 if (bitmap != null) {
+                    target.setScaleType(ImageView.ScaleType.CENTER_CROP);
                     target.setImageBitmap(bitmap);
                 } else {
-                    target.setImageResource(placeholderResId);
+                    showPlaceholder(target, placeholderResId);
                 }
             });
         });
+    }
+
+    /** Icon thay thế giữ đúng kích thước ở giữa khung; chỉ ảnh thật mới phóng to cho kín khung. */
+    private static void showPlaceholder(@NonNull ImageView imageView, @DrawableRes int placeholderResId) {
+        imageView.setScaleType(ImageView.ScaleType.CENTER);
+        imageView.setImageResource(placeholderResId);
     }
 
     @Nullable

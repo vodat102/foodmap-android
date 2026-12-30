@@ -16,17 +16,18 @@
         android:layout_height="wrap_content"
         android:padding="12dp">
 
-        <ImageView
+        <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/iv_restaurant"
             android:layout_width="76dp"
             android:layout_height="76dp"
+            android:background="?attr/colorPrimaryContainer"
             android:contentDescription="@string/home_cd_restaurant_image"
-            android:padding="16dp"
-            android:scaleType="centerInside"
+            android:scaleType="center"
             android:src="@drawable/ic_restaurant_placeholder"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Small" />
 
         <TextView
             android:id="@+id/tv_restaurant_name"
@@ -89,7 +90,7 @@
             app:layout_constraintBottom_toBottomOf="@id/tv_rating"
             app:layout_constraintEnd_toStartOf="@id/tv_rating"
             app:layout_constraintTop_toTopOf="@id/tv_rating"
-            app:tint="?attr/colorPrimary" />
+            app:tint="@color/rating_star" />
 
         <TextView
             android:id="@+id/tv_rating"

@@ -8,10 +8,12 @@ import java.text.DecimalFormatSymbols;
 import java.util.Locale;
 
 /**
- * Hàm định dạng thuần Java cho màn Chi tiết quán (không phụ thuộc Android SDK).
+ * Cách hiện giá, đánh giá, khoảng cách và giờ của quán, dùng chung cho mọi màn hình.
+ * Thuần Java (không phụ thuộc Android SDK) nên kiểm tra được bằng unit test.
  */
 public final class RestaurantFormatters {
 
+    private static final Locale VI_LOCALE = Locale.forLanguageTag("vi-VN");
     private static final int MIN_MINUTES_OF_DAY = 0;
     private static final int MAX_MINUTES_OF_DAY = 1440;
 
@@ -19,11 +21,11 @@ public final class RestaurantFormatters {
     }
 
     /**
-     * Định dạng số tiền VND với dấu '.' ngăn cách hàng nghìn cố định, ví dụ "40.000 đ".
+     * Định dạng số tiền VND với dấu '.' ngăn cách hàng nghìn cố định, ví dụ "40.000đ".
      */
     @NonNull
     public static String formatVnd(int amount) {
-        return formatGroupedNumber(amount) + " đ";
+        return formatGroupedNumber(amount) + "đ";
     }
 
     /**
@@ -34,7 +36,7 @@ public final class RestaurantFormatters {
         if (minPrice == maxPrice) {
             return formatVnd(minPrice);
         }
-        return formatGroupedNumber(minPrice) + " – " + formatGroupedNumber(maxPrice) + " đ";
+        return formatGroupedNumber(minPrice) + " – " + formatVnd(maxPrice);
     }
 
     /**
@@ -66,7 +68,16 @@ public final class RestaurantFormatters {
      */
     @NonNull
     public static String formatRating(double rating) {
-        return String.format(Locale.ROOT, "%.1f", rating);
+        return String.format(VI_LOCALE, "%.1f", rating);
+    }
+
+    /** Dưới 1 km hiện mét (ví dụ "47 m"), từ 1 km hiện km (ví dụ "1,2 km"). */
+    @NonNull
+    public static String formatDistance(double distanceKm) {
+        long meters = Math.round(distanceKm * 1000);
+        return meters < 1000
+                ? meters + " m"
+                : String.format(VI_LOCALE, "%.1f km", distanceKm);
     }
 
     @NonNull

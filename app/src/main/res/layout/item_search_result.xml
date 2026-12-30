@@ -16,16 +16,18 @@
         android:layout_height="wrap_content"
         android:padding="12dp">
 
-        <ImageView
+        <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/iv_thumbnail"
             android:layout_width="72dp"
             android:layout_height="72dp"
+            android:background="?attr/colorPrimaryContainer"
             android:contentDescription="@string/search_cd_default_food_image"
-            android:scaleType="centerCrop"
-            android:src="@drawable/bg_restaurant_placeholder"
+            android:scaleType="center"
+            android:src="@drawable/ic_restaurant_placeholder"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Small" />
 
         <TextView
             android:id="@+id/tv_restaurant_name"
@@ -46,9 +48,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:textColor="@color/rating_star"
             app:layout_constraintBaseline_toBaselineOf="@id/tv_restaurant_name"
             app:layout_constraintEnd_toEndOf="parent"
-            tools:text="4.5 ★" />
+            tools:text="4,5 ★" />
 
         <TextView
             android:id="@+id/tv_matched_foods"
@@ -101,7 +104,7 @@
             android:visibility="gone"
             app:layout_constraintBaseline_toBaselineOf="@id/tv_price_range"
             app:layout_constraintEnd_toEndOf="parent"
-            tools:text="1.2 km"
+            tools:text="1,2 km"
             tools:visibility="visible" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
