@@ -1,11 +1,12 @@
 # Test case: Check-in và Nhật ký (S4-01)
 
 - **Bản kiểm thử:** `main` tại commit `f3383e4`, bản debug.
-- **Thiết bị:** máy ảo Android API 37, màn hình 1080 × 2400. **Chưa chạy trên điện thoại thật.**
-- **Ngày chạy:** 29/12/2026.
-- **Kết quả:** 28 ca đạt, 0 ca lỗi, 3 ca chưa chạy.
+- **Thiết bị:** máy ảo Android API 37, màn hình 1080 × 2400. Riêng CI-29 chạy trên điện thoại
+  Redmi Note 15, Android 17.
+- **Ngày chạy:** 29/12/2026; CI-29 chạy ngày 30/12/2026 trên `main` tại `86c236c`.
+- **Kết quả:** 29 ca đạt, 0 ca lỗi, 2 ca chưa chạy.
 
-Cột kết quả ghi **Đạt** khi app cho đúng kết quả mong đợi và không crash. Với các ca lưu, sửa, xóa,
+Cột kết quả ghi **Đạt** khi app cho đúng kết quả mong đợi và không crash. Với các ca lưu, sửa, xóa trên máy ảo,
 bảng `check_ins` và thư mục ảnh cũng được đọc lại để đối chiếu.
 
 ## 1. Quyền Camera và Vị trí
@@ -63,15 +64,20 @@ Cách tạo: ghi file lớn vào máy ảo cho đến khi còn 0 KB trống.
 | CI-27 | Sửa khi bộ nhớ đầy, giải phóng bộ nhớ rồi bấm Lưu lại | Lần đầu báo lỗi, giữ nguyên nội dung đang sửa; lần sau lưu được | Đạt |
 | CI-28 | Xóa khi bộ nhớ đầy | Báo "Không xóa được check-in."; check-in và ảnh còn nguyên | Đạt |
 
-## 6. Chưa chạy
+## 6. Điện thoại thật
+
+| Mã | Các bước | Kết quả mong đợi | Kết quả |
+|---|---|---|---|
+| CI-29 | Chụp, gắn quán, lưu, rồi sửa và xóa một check-in | Từng bước chạy đúng, không crash | Đạt |
+
+## 7. Chưa chạy
 
 | Mã | Nội dung | Lý do |
 |---|---|---|
-| CI-29 | Luồng chính trên điện thoại thật: chụp, gợi ý quán, lưu, sửa, xóa | Cần điện thoại; làm khi test chéo |
 | CI-30 | Máy không có camera sau | Chưa có thiết bị hoặc máy ảo phù hợp |
 | CI-31 | Camera đang bị ứng dụng khác chiếm | Cần thử trên điện thoại thật |
 
-## 7. Ghi chú
+## 8. Ghi chú
 
 - (1) Chạy trên bản thử nghiệm được sửa tạm để không trả về vị trí sau 10 giây, vì máy ảo luôn có
   GPS. Chưa thử ở nơi mất sóng thật.
