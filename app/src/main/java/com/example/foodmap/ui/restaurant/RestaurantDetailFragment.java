@@ -184,7 +184,7 @@ public class RestaurantDetailFragment extends Fragment {
         AssetImageLoader.load(
                 binding.imgRestaurant,
                 r.getImageName(),
-                R.drawable.bg_restaurant_placeholder);
+                R.drawable.ic_restaurant_placeholder);
 
         List<RestaurantDetail.MenuItem> menu = detail.getMenu();
         if (menu.isEmpty()) {
