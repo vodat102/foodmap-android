@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.foodmap.R;
 import com.example.foodmap.data.local.entity.Restaurant;
 import com.example.foodmap.databinding.ItemFavoriteRestaurantBinding;
+import com.example.foodmap.ui.restaurant.AssetImageLoader;
 import com.example.foodmap.ui.restaurant.RestaurantFormatters;
 
 import java.util.Objects;
@@ -40,6 +41,7 @@ public class FavoriteAdapter extends ListAdapter<Restaurant, FavoriteAdapter.Vie
                 public boolean areContentsTheSame(@NonNull Restaurant oldItem, @NonNull Restaurant newItem) {
                     return Objects.equals(oldItem.getName(), newItem.getName())
                             && Objects.equals(oldItem.getAddress(), newItem.getAddress())
+                            && Objects.equals(oldItem.getImageName(), newItem.getImageName())
                             && Double.compare(oldItem.getRating(), newItem.getRating()) == 0;
                 }
             };
@@ -68,6 +70,7 @@ public class FavoriteAdapter extends ListAdapter<Restaurant, FavoriteAdapter.Vie
         void bind(@NonNull Restaurant item, @NonNull OnFavoriteClickListener listener) {
             binding.tvName.setText(item.getName());
             binding.tvAddress.setText(item.getAddress());
+            AssetImageLoader.loadThumbnail(binding.ivRestaurant, item.getImageName());
             binding.tvRating.setText(itemView.getContext().getString(
                     R.string.detail_rating_format,
                     RestaurantFormatters.formatRating(item.getRating())));
