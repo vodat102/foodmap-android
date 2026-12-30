@@ -102,7 +102,7 @@ Quy ước: kiểu Java nguyên thủy (`long`, `int`, `double`) = **NOT NULL**;
 | `rating` | `double` | Không | 0 … 5, lấy từ seed |
 | `openMinutes` | `int` | Không | Số phút tính từ 0h, 0 … 1439. Ví dụ 06:30 → 390 |
 | `closeMinutes` | `int` | Không | 0 … 1439. **`closeMinutes < openMinutes` nghĩa là quán mở qua đêm** |
-| `imageName` | `String` | Có | Tên file trong `assets/images/`. `null` → ảnh mặc định |
+| `imageName` | `String` | Có | Tên file trong `assets/images/`; hiện dùng 7 hình minh họa theo loại món chính của quán. `null` → ảnh mặc định |
 
 ### 3.2. `foods` (chỉ đọc)
 

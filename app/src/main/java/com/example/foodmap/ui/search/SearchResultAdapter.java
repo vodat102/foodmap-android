@@ -21,8 +21,6 @@ public class SearchResultAdapter extends ListAdapter<SearchResultItem, SearchRes
         void onItemClick(long restaurantId);
     }
 
-    private static final int THUMBNAIL_MAX_PX = 240;
-
     private static final DiffUtil.ItemCallback<SearchResultItem> DIFF_CALLBACK =
             new DiffUtil.ItemCallback<>() {
                 @Override
@@ -99,12 +97,7 @@ public class SearchResultAdapter extends ListAdapter<SearchResultItem, SearchRes
                 binding.tvDistance.setVisibility(View.GONE);
             }
 
-            AssetImageLoader.load(
-                    binding.ivThumbnail,
-                    item.getImageName(),
-                    R.drawable.ic_restaurant_placeholder,
-                    THUMBNAIL_MAX_PX,
-                    THUMBNAIL_MAX_PX);
+            AssetImageLoader.loadThumbnail(binding.ivThumbnail, item.getImageName());
         }
     }
 }

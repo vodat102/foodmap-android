@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.foodmap.data.local.entity.Restaurant;
 import com.example.foodmap.data.repository.RestaurantWithDistance;
 import com.example.foodmap.databinding.ItemHomeRestaurantBinding;
+import com.example.foodmap.ui.restaurant.AssetImageLoader;
 import com.example.foodmap.ui.restaurant.RestaurantFormatters;
 
 import java.util.Objects;
@@ -87,6 +88,7 @@ public class HomeRestaurantAdapter
 
             binding.tvRestaurantName.setText(r.getName());
             binding.tvAddress.setText(r.getAddress());
+            AssetImageLoader.loadThumbnail(binding.ivRestaurant, r.getImageName());
 
             binding.tvPrice.setText(
                     RestaurantFormatters.formatPriceRange(r.getPriceMin(), r.getPriceMax()));
