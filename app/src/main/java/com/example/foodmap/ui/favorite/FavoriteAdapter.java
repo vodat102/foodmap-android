@@ -11,8 +11,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.foodmap.R;
 import com.example.foodmap.data.local.entity.Restaurant;
 import com.example.foodmap.databinding.ItemFavoriteRestaurantBinding;
+import com.example.foodmap.ui.restaurant.RestaurantFormatters;
 
-import java.util.Locale;
 import java.util.Objects;
 
 public class FavoriteAdapter extends ListAdapter<Restaurant, FavoriteAdapter.ViewHolder> {
@@ -68,10 +68,9 @@ public class FavoriteAdapter extends ListAdapter<Restaurant, FavoriteAdapter.Vie
         void bind(@NonNull Restaurant item, @NonNull OnFavoriteClickListener listener) {
             binding.tvName.setText(item.getName());
             binding.tvAddress.setText(item.getAddress());
-            binding.tvRating.setText(String.format(
-                    new Locale("vi", "VN"),
-                    itemView.getContext().getString(R.string.search_rating_format),
-                    item.getRating()));
+            binding.tvRating.setText(itemView.getContext().getString(
+                    R.string.detail_rating_format,
+                    RestaurantFormatters.formatRating(item.getRating())));
 
             binding.getRoot().setOnClickListener(v -> listener.onItemClick(item));
             binding.btnRemoveFavorite.setOnClickListener(v -> listener.onRemoveClick(item));

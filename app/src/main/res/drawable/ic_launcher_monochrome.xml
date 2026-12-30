@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="53.5"
+        android:pivotY="55.5"
+        android:scaleX="0.95"
+        android:scaleY="0.95"
+        android:translateX="0.5"
+        android:translateY="-1.5">
+        <!-- Android 13+ tô icon một màu theo hệ thống nên tờ note chỉ vẽ viền, không tô nền -->
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="2.5"
+            android:strokeLineJoin="round"
+            android:pathData="M36,31H64L74,41V77a3,3 0,0 1,-3 3H36a3,3 0,0 1,-3 -3V34a3,3 0,0 1,3 -3zM64,31V41H74" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M42,43a1,1 0,0 1,2 0v6h1.5v-6a1,1 0,0 1,2 0v6H49v-6a1,1 0,0 1,2 0v7c0,3 -1.2,4.5 -3,5v7.5a1.5,1.5 0,0 1,-3 0V55c-1.8,-0.5 -3,-2 -3,-5z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M58,62.500a1.5,1.5 0,0 0,3 0V42.500c-3.5,1 -5,5.500 -5,10.500c0,1.500 0.8,2.500 2,2.500z" />
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:pathData="M41,69H66M41,73.5H57" />
+    </group>
+</vector>

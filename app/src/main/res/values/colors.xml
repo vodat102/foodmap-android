@@ -1,5 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <!-- Bảng màu nền sáng. Bản nền tối ở values-night/colors.xml dùng cùng tên màu. -->
+    <color name="primary">#660033</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="primary_container">#FFD9E3</color>
+    <color name="on_primary_container">#3F001D</color>
+    <color name="primary_inverse">#FFB0C9</color>
+    <color name="secondary">#74565F</color>
+    <color name="on_secondary">#FFFFFF</color>
+    <color name="secondary_container">#FFD9E3</color>
+    <color name="on_secondary_container">#2B151C</color>
+    <color name="tertiary">#7C5635</color>
+    <color name="on_tertiary">#FFFFFF</color>
+    <color name="tertiary_container">#FFDCC1</color>
+    <color name="on_tertiary_container">#2E1500</color>
+    <color name="background">#FFF8F8</color>
+    <color name="on_background">#22191B</color>
+    <color name="surface">#FFF8F8</color>
+    <color name="on_surface">#22191B</color>
+    <color name="surface_variant">#F2DDE2</color>
+    <color name="on_surface_variant">#514347</color>
+    <color name="outline">#837377</color>
+    <color name="outline_variant">#D6C2C6</color>
+    <color name="surface_container_low">#FFF0F3</color>
+    <color name="surface_container">#FBEAEE</color>
+    <color name="surface_container_high">#F5E4E8</color>
+    <color name="surface_container_highest">#EFDFE2</color>
+    <color name="rating_star">#8F5300</color>
+    <!-- Nền biểu tượng app, giống nhau ở cả hai chế độ -->
+    <color name="launcher_background">#660033</color>
 </resources>

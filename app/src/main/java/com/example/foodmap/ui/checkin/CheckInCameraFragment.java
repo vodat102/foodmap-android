@@ -43,6 +43,7 @@ import com.example.foodmap.MainActivity;
 import com.example.foodmap.R;
 import com.example.foodmap.data.repository.RestaurantWithDistance;
 import com.example.foodmap.databinding.FragmentCheckInCameraBinding;
+import com.example.foodmap.ui.restaurant.RestaurantFormatters;
 import com.example.foodmap.util.LocationHelper;
 import com.example.foodmap.util.PermissionStatus;
 
@@ -256,7 +257,7 @@ public class CheckInCameraFragment extends Fragment {
             return name;
         }
         return getString(R.string.msg_suggested_restaurant, name,
-                RestaurantPickerAdapter.formatDistance(requireContext(), distanceKm));
+                RestaurantFormatters.formatDistance(distanceKm));
     }
 
     /**

@@ -13,9 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.foodmap.R;
 import com.example.foodmap.databinding.ItemSearchResultBinding;
 import com.example.foodmap.ui.restaurant.AssetImageLoader;
-
-import java.text.NumberFormat;
-import java.util.Locale;
+import com.example.foodmap.ui.restaurant.RestaurantFormatters;
 
 public class SearchResultAdapter extends ListAdapter<SearchResultItem, SearchResultAdapter.ViewHolder> {
 
@@ -41,8 +39,6 @@ public class SearchResultAdapter extends ListAdapter<SearchResultItem, SearchRes
             };
 
     private final OnItemClickListener listener;
-    private final NumberFormat numberFormat =
-            NumberFormat.getIntegerInstance(Locale.forLanguageTag("vi-VN"));
 
     public SearchResultAdapter(@NonNull OnItemClickListener listener) {
         super(DIFF_CALLBACK);
@@ -81,7 +77,8 @@ public class SearchResultAdapter extends ListAdapter<SearchResultItem, SearchRes
             binding.tvRestaurantName.setText(item.getRestaurantName());
             binding.tvAddress.setText(item.getAddress());
             binding.tvRating.setText(
-                    context.getString(R.string.search_rating_format, item.getRating()));
+                    context.getString(R.string.detail_rating_format,
+                            RestaurantFormatters.formatRating(item.getRating())));
 
             if (item.getMatchedFoods().isEmpty()) {
                 binding.tvMatchedFoods.setVisibility(View.GONE);
@@ -91,15 +88,13 @@ public class SearchResultAdapter extends ListAdapter<SearchResultItem, SearchRes
                         R.string.search_matched_foods, item.getMatchedFoods()));
             }
 
-            binding.tvPriceRange.setText(context.getString(
-                    R.string.search_price_range,
-                    numberFormat.format(item.getPriceMin()),
-                    numberFormat.format(item.getPriceMax())));
+            binding.tvPriceRange.setText(
+                    RestaurantFormatters.formatPriceRange(item.getPriceMin(), item.getPriceMax()));
 
             if (item.getDistanceKm() != null) {
                 binding.tvDistance.setVisibility(View.VISIBLE);
                 binding.tvDistance.setText(
-                        context.getString(R.string.search_distance_km, item.getDistanceKm()));
+                        RestaurantFormatters.formatDistance(item.getDistanceKm()));
             } else {
                 binding.tvDistance.setVisibility(View.GONE);
             }
@@ -107,7 +102,7 @@ public class SearchResultAdapter extends ListAdapter<SearchResultItem, SearchRes
             AssetImageLoader.load(
                     binding.ivThumbnail,
                     item.getImageName(),
-                    R.drawable.bg_restaurant_placeholder,
+                    R.drawable.ic_restaurant_placeholder,
                     THUMBNAIL_MAX_PX,
                     THUMBNAIL_MAX_PX);
         }
