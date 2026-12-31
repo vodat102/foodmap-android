@@ -163,11 +163,11 @@ Muốn nạp lại dữ liệu: vào **Cài đặt → Ứng dụng → FoodMap 
 ## 🗺️ Lộ trình
 
 - [x] Sprint 0 — Chốt phạm vi, đặc tả sản phẩm v0.3, khởi tạo project, hoàn thành đề cương
-- [x] Tuần 1 — Dựng khung app: Room, seed JSON, Bottom Navigation, khung 6 màn hình
-- [ ] Tuần 2 — Các màn hình khám phá quán (tọa độ mặc định); tích hợp camera và GPS
-- [ ] Tuần 3 — Hoàn thiện Check-in, Nhật ký ăn uống, Yêu thích → MVP chạy được
-- [ ] Tuần 4 — Xử lý trường hợp biên (từ chối quyền, dữ liệu lỗi), test chéo, sửa lỗi
-- [ ] Tuần 5 — Viết báo cáo, chuẩn bị demo
+- [x] Sprint 1 — Dựng khung app: Room, seed JSON, Bottom Navigation, khung 6 màn hình
+- [x] Sprint 2 (24/12 – 28/12) — Tìm kiếm, bộ lọc, chi tiết quán, chỉ đường; quyền Camera/Vị trí, chụp ảnh kèm giờ và tọa độ
+- [x] Sprint 3 (26/12 – 28/12) — Check-in, Nhật ký (xem, sửa, xóa), Yêu thích, vị trí thật cho Trang chủ và bộ lọc → MVP chạy được
+- [x] Sprint 4 (29/12 – 30/12) — Ca biên, test chéo trên máy thật, sửa lỗi, README
+- [x] Báo cáo cuối kỳ và demo (02/01/2027)
 - [ ] Giai đoạn 2 — Social Check-in với Firebase
 
 Chi tiết từng sprint: [`docs/sprints/`](docs/sprints/).
