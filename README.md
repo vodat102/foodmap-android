@@ -8,7 +8,7 @@
 ![Language](https://img.shields.io/badge/language-Java-ED8B00?logo=openjdk&logoColor=white)
 ![Min SDK](https://img.shields.io/badge/minSdk-24-blue)
 ![Database](https://img.shields.io/badge/database-Room-4285F4)
-![Status](https://img.shields.io/badge/status-Sprint%202-orange)
+![Status](https://img.shields.io/badge/status-MVP%20ho%C3%A0n%20th%C3%A0nh-brightgreen)
 [![Android CI](https://github.com/vodat102/foodmap-android/actions/workflows/android-ci.yml/badge.svg)](https://github.com/vodat102/foodmap-android/actions/workflows/android-ci.yml)
 
 Đồ án môn **SE114 – Nhập môn ứng dụng di động** · Trường Đại học Công nghệ Thông tin (UIT)
@@ -67,13 +67,11 @@ Trang chủ, Nhật ký và Yêu thích chuyển qua lại bằng Bottom Navigat
 
 ## 📱 Ảnh chụp màn hình
 
-> _Sẽ cập nhật khi hoàn thành các màn hình chính._
-
-<!--
-| Trang chủ | Tìm kiếm & lọc | Chi tiết quán | Check-in | Nhật ký |
-|:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/home.png" width="160"> | <img src="docs/screenshots/search.png" width="160"> | <img src="docs/screenshots/detail.png" width="160"> | <img src="docs/screenshots/checkin.png" width="160"> | <img src="docs/screenshots/diary.png" width="160"> |
--->
+| Trang chủ | Tìm kiếm & Lọc | Chi tiết quán |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/home.jpg" width="200"> | <img src="docs/screenshots/search.jpg" width="200"> | <img src="docs/screenshots/detail.jpg" width="200"> |
+| **Chụp Check-in** | **Nhật ký ăn uống** | **Yêu thích** |
+| <img src="docs/screenshots/checkin.jpg" width="200"> | <img src="docs/screenshots/diary.jpg" width="200"> | <img src="docs/screenshots/favorite.jpg" width="200"> |
 
 ## 🛠️ Công nghệ sử dụng
 
@@ -140,23 +138,36 @@ Các quyết định kiến trúc được ghi lại trong [`docs/adr/`](docs/ad
 
 ### Dữ liệu thử nghiệm
 
-Dữ liệu quán và món ăn được nạp tự động từ [`app/src/main/assets/foodmap_seed.json`](app/src/main/assets/foodmap_seed.json) vào Room ở lần mở app đầu tiên. Không cần kết nối Internet, tài khoản hay API key. Khi phát triển, app dùng một tọa độ mặc định (khu vực Làng Đại học / Thủ Đức) trước khi ghép GPS thật.
+App tự nạp 35 quán và 50 món từ [`foodmap_seed.json`](app/src/main/assets/foodmap_seed.json) vào Room ở lần mở đầu tiên. Không cần tài khoản hay API key.
+
+Các quán nằm quanh ĐHQG-HCM và Thủ Đức. Khi dùng máy ảo, vào **⋮ → Location** và đặt vị trí `10.8700, 106.8031` (gần cổng UIT) để thấy quán xung quanh.
+
+Muốn nạp lại dữ liệu: vào **Cài đặt → Ứng dụng → FoodMap → Bộ nhớ → Xóa dữ liệu**. Thao tác này cũng xóa nhật ký và danh sách yêu thích.
+
+### Chạy thử các luồng chính
+
+1. **Tìm quán:** tìm `bun bo` → có 5 quán. Lọc giá tối đa `45000`, từ 4,0★, trong 3 km → còn 2 quán.
+2. **Chi tiết:** mở một quán → xem thực đơn → bấm trái tim → bấm **Chỉ đường**.
+3. **Check-in:** Trang chủ → **Check-in** → chụp ảnh → chọn quán, số sao → lưu.
+4. **Nhật ký:** bấm **⋮** trên check-in để sửa hoặc xóa.
 
 ### Kiểm thử
 
 ```bash
 ./gradlew testDebugUnitTest    # Unit test
 ./gradlew lint                 # Kiểm tra lint
+./gradlew connectedDebugAndroidTest    # Test trên máy ảo hoặc điện thoại
+
 ```
 
 ## 🗺️ Lộ trình
 
 - [x] Sprint 0 — Chốt phạm vi, đặc tả sản phẩm v0.3, khởi tạo project, hoàn thành đề cương
-- [x] Tuần 1 — Dựng khung app: Room, seed JSON, Bottom Navigation, khung 6 màn hình
-- [ ] Tuần 2 — Các màn hình khám phá quán (tọa độ mặc định); tích hợp camera và GPS
-- [ ] Tuần 3 — Hoàn thiện Check-in, Nhật ký ăn uống, Yêu thích → MVP chạy được
-- [ ] Tuần 4 — Xử lý trường hợp biên (từ chối quyền, dữ liệu lỗi), test chéo, sửa lỗi
-- [ ] Tuần 5 — Viết báo cáo, chuẩn bị demo
+- [x] Sprint 1 — Dựng khung app: Room, seed JSON, Bottom Navigation, khung 6 màn hình
+- [x] Sprint 2 (24/12 – 28/12) — Tìm kiếm, bộ lọc, chi tiết quán, chỉ đường; quyền Camera/Vị trí, chụp ảnh kèm giờ và tọa độ
+- [x] Sprint 3 (26/12 – 28/12) — Check-in, Nhật ký (xem, sửa, xóa), Yêu thích, vị trí thật cho Trang chủ và bộ lọc → MVP chạy được
+- [x] Sprint 4 (29/12 – 30/12) — Ca biên, test chéo trên máy thật, sửa lỗi, README
+- [x] Báo cáo cuối kỳ và demo (02/01/2027)
 - [ ] Giai đoạn 2 — Social Check-in với Firebase
 
 Chi tiết từng sprint: [`docs/sprints/`](docs/sprints/).
